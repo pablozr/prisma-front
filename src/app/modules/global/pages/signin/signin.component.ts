@@ -22,18 +22,18 @@ type LoginErrorToast = {
 
 const LOGIN_ERROR_TOASTS: Record<string, LoginErrorToast> = {
   google_auth_failed: {
-    title: 'Falha na autenticacao Google',
-    message: 'Nao foi possivel autenticar com Google. Verifique se voce usou uma conta institucional da UNIRIO.'
+    title: 'Falha na autenticação Google',
+    message: 'Não foi possível autenticar com Google. Verifique se você usou uma conta institucional da UNIRIO.'
   },
   google_auth_cancelled: {
     title: 'Login Google cancelado',
-    message: 'A autenticacao com Google foi cancelada. Tente novamente para continuar.'
+    message: 'A autenticação com Google foi cancelada. Tente novamente para continuar.'
   }
 }
 
 const DEFAULT_LOGIN_ERROR_TOAST: LoginErrorToast = {
-  title: 'Nao foi possivel entrar',
-  message: 'Ocorreu um erro durante a autenticacao. Tente novamente em instantes.'
+  title: 'Não foi possível entrar',
+  message: 'Ocorreu um erro durante a autenticação. Tente novamente em instantes.'
 }
 
 const noEdgeWhitespace: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -91,7 +91,7 @@ export class SigninComponent implements OnInit {
 
   async onSubmit() {
     if (this.loginForm.invalid) {
-      this.toast.error('Formulario invalido', 'Use um e-mail valido e uma senha entre 8 e 128 caracteres, sem espacos nas extremidades.')
+      this.toast.error('Formulário inválido', 'Use um e-mail válido e uma senha entre 8 e 128 caracteres, sem espaços nas extremidades.')
       return
     }
     this.isLoading = true

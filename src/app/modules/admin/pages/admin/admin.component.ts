@@ -120,8 +120,8 @@ export class AdminComponent implements OnInit {
   private buildMetricsCards(data: IAdminMetrics): IMetric[] {
     return [
       { label: 'Total de projetos', value: data.total_projects, hint: 'Todos os status' },
-      { label: 'Projetos ocultos', value: data.inactive_projects, hint: 'Não visíveis no catálogo' },
-      { label: 'Total de usuários', value: data.total_users, hint: 'Docentes, técnicos e admins' },
+      { label: 'Projetos ocultos', value: data.inactive_projects, hint: 'Não visíveis no catálogo público' },
+      { label: 'Total de usuários', value: data.total_users, hint: 'Inclui alunos, docentes, técnicos e admins' },
       { label: 'Usuários ativos', value: data.active_users, hint: 'Com acesso habilitado' }
     ]
   }

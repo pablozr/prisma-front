@@ -90,7 +90,7 @@ export class ProfessorProjectsService {
     return this.http.post<IApiEnvelope<IProjectLogoPayload>>(`${API_BASE_URL}/projects/${projectId}/logo`, formData, this.withCreds).pipe(
       map(res => res.data.logo),
       catchError((err: unknown) => {
-        this.toast.error('Falha ao atualizar logo', extractHttpErrorDetail(err, 'Nao foi possivel salvar a imagem.'))
+        this.toast.error('Falha ao atualizar logo', extractHttpErrorDetail(err, 'Não foi possível salvar a imagem.'))
         return throwError(() => err)
       })
     )

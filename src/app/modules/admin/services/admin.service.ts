@@ -37,7 +37,7 @@ export class AdminService {
       )
       return res?.data?.metrics ?? null
     } catch (err) {
-      this.toast.error('Erro ao carregar metricas', extractHttpErrorDetail(err, 'Tente novamente.'))
+      this.toast.error('Erro ao carregar métricas', extractHttpErrorDetail(err, 'Tente novamente.'))
       return null
     }
   }
@@ -54,7 +54,7 @@ export class AdminService {
       )
       return res?.data ?? null
     } catch (err) {
-      this.toast.error('Erro ao carregar usuarios', extractHttpErrorDetail(err, 'Tente novamente.'))
+      this.toast.error('Erro ao carregar usuários', extractHttpErrorDetail(err, 'Tente novamente.'))
       return null
     }
   }
@@ -64,10 +64,10 @@ export class AdminService {
       const res = await firstValueFrom(
         this.http.patch<IApiResponse<{ user: IAdminUser }>>(`${this.endpoint}/users/${userId}`, payload, this.withCreds)
       )
-      this.toast.success('Usuario atualizado', 'As alteracoes foram salvas com sucesso.')
+      this.toast.success('Usuário atualizado', 'As alterações foram salvas com sucesso.')
       return res?.data?.user ?? null
     } catch (err) {
-      this.toast.error('Erro ao atualizar usuario', extractHttpErrorDetail(err, 'Tente novamente.'))
+      this.toast.error('Erro ao atualizar usuário', extractHttpErrorDetail(err, 'Tente novamente.'))
       return null
     }
   }
@@ -98,7 +98,7 @@ export class AdminService {
           this.withCreds
         )
       )
-      this.toast.success('Projeto atualizado', 'As alteracoes foram salvas com sucesso.')
+      this.toast.success('Projeto atualizado', 'As alterações foram salvas com sucesso.')
       return res?.data?.project ?? null
     } catch (err) {
       this.toast.error('Erro ao atualizar projeto', extractHttpErrorDetail(err, 'Tente novamente.'))
@@ -117,7 +117,7 @@ export class AdminService {
       )
       return res?.data ?? null
     } catch (err) {
-      this.toast.error('Erro ao carregar sincronizacoes', extractHttpErrorDetail(err, 'Tente novamente.'))
+      this.toast.error('Erro ao carregar sincronizações', extractHttpErrorDetail(err, 'Tente novamente.'))
       return null
     }
   }
@@ -133,7 +133,7 @@ export class AdminService {
       )
       return res?.data ?? null
     } catch (err) {
-      this.toast.error('Erro ao carregar falhas da sincronizacao', extractHttpErrorDetail(err, 'Tente novamente.'))
+      this.toast.error('Erro ao carregar falhas da sincronização', extractHttpErrorDetail(err, 'Tente novamente.'))
       return null
     }
   }

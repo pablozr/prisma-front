@@ -157,7 +157,7 @@ export class ProjectsService {
 
   private buildProjectsParams(filters: IProjectFilters, page: number, pageSize: number): HttpParams {
     let params = new HttpParams({
-      fromObject: { page: String(page), page_size: String(pageSize), somente_habilitados: 'true' }
+      fromObject: { page: String(page), page_size: String(pageSize) }
     })
     const search = filters.search.trim()
     if (search) params = params.set('q', search)

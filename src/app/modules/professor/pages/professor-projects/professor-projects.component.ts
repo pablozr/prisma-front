@@ -147,12 +147,12 @@ export class ProfessorProjectsComponent implements OnInit {
     const payload: { descricao?: string | null; descricao_curta?: string | null } = {}
 
     if (descricao !== this.edit.original_descricao) {
-      if (descricao && !this.isDescriptionValid(descricao, this.DESCRIPTION_MIN, this.DESCRIPTION_MAX, 'Descricao')) return
+      if (descricao && !this.isDescriptionValid(descricao, this.DESCRIPTION_MIN, this.DESCRIPTION_MAX, 'Descrição')) return
       payload.descricao = descricao || null
     }
 
     if (descricaoCurta !== this.edit.original_descricao_curta) {
-      if (descricaoCurta && !this.isDescriptionValid(descricaoCurta, this.SHORT_DESCRIPTION_MIN, this.SHORT_DESCRIPTION_MAX, 'Descricao curta')) return
+      if (descricaoCurta && !this.isDescriptionValid(descricaoCurta, this.SHORT_DESCRIPTION_MIN, this.SHORT_DESCRIPTION_MAX, 'Descrição curta')) return
       payload.descricao_curta = descricaoCurta || null
     }
 
@@ -188,11 +188,11 @@ export class ProfessorProjectsComponent implements OnInit {
     if (!this.managerProject || !this.edit) return
     const altText = this.edit.alt_text.trim()
     if (!this.edit.image_file) {
-      this.toast.warn('Logo invalida', 'Selecione uma imagem para enviar.')
+      this.toast.warn('Logo inválida', 'Selecione uma imagem para enviar.')
       return
     }
     if (altText.length > this.ALT_TEXT_MAX) {
-      this.toast.warn('Texto alternativo invalido', `O texto alternativo deve ter no maximo ${this.ALT_TEXT_MAX} caracteres.`)
+      this.toast.warn('Texto alternativo inválido', `O texto alternativo deve ter no máximo ${this.ALT_TEXT_MAX} caracteres.`)
       return
     }
 
@@ -222,12 +222,12 @@ export class ProfessorProjectsComponent implements OnInit {
     const file = input.files?.[0] || null
     if (!this.edit || !file) return
     if (!this.LOGO_ALLOWED_TYPES.has(file.type)) {
-      this.toast.warn('Logo invalida', 'Use uma imagem JPG, PNG, WEBP ou GIF.')
+      this.toast.warn('Logo inválida', 'Use uma imagem JPG, PNG, WEBP ou GIF.')
       input.value = ''
       return
     }
     if (file.size > this.LOGO_MAX_BYTES) {
-      this.toast.warn('Logo invalida', 'A imagem deve ter no maximo 5MB.')
+      this.toast.warn('Logo inválida', 'A imagem deve ter no máximo 5MB.')
       input.value = ''
       return
     }
@@ -244,7 +244,7 @@ export class ProfessorProjectsComponent implements OnInit {
     const cursoIds = Array.from(new Set(this.newOpportunity.curso_ids))
     if (!this.isDescriptionValid(descricao, this.OPPORTUNITY_DESCRIPTION_MIN, this.OPPORTUNITY_DESCRIPTION_MAX, 'Oportunidade')) return
     if (!cursoIds.length) {
-      this.toast.warn('Oportunidade invalida', 'Selecione ao menos um curso do projeto.')
+      this.toast.warn('Oportunidade inválida', 'Selecione ao menos um curso do projeto.')
       return
     }
 
@@ -266,7 +266,7 @@ export class ProfessorProjectsComponent implements OnInit {
   deleteOpportunity(opportunityId: number) {
     this.confirmationService.confirm({
       header: 'Remover oportunidade',
-      message: 'Deseja remover esta oportunidade? Essa acao nao pode ser desfeita.',
+      message: 'Deseja remover esta oportunidade? Essa ação não pode ser desfeita.',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Remover',
       rejectLabel: 'Cancelar',
@@ -324,7 +324,7 @@ export class ProfessorProjectsComponent implements OnInit {
 
   private isDescriptionValid(value: string, min: number, max: number, label: string): boolean {
     if (value.length >= min && value.length <= max) return true
-    this.toast.warn(`${label} invalida`, `A descrição deve ter entre ${min} e ${max} caracteres.`)
+    this.toast.warn(`${label} inválida`, `A descrição deve ter entre ${min} e ${max} caracteres.`)
     return false
   }
 

@@ -87,7 +87,7 @@ export class UsersService {
       this.clearSession()
       await this.router.navigate(['/signin'])
       if ((err as { status?: number }).status !== 401) {
-        this.toast.error('Falha no logout', extractHttpErrorDetail(err, 'Nao foi possivel encerrar a sessao.'))
+        this.toast.error('Falha no logout', extractHttpErrorDetail(err, 'Não foi possível encerrar a sessão.'))
       }
       return false
     }

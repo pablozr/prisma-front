@@ -223,7 +223,7 @@
                           @if (project.managers.length) {
                             @for (
                               manager of project.managers;
-                              track manager.person_id + '-' + manager.permission_source
+                              track manager.person_id
                             ) {
                               <div>
                                 {{ manager.full_name || (manager.profile | titlecase) }} ·
