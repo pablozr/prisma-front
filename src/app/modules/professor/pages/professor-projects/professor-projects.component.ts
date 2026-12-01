@@ -105,10 +105,19 @@ export class ProfessorProjectsComponent implements OnInit {
         this.closeManager()
         return
       }
+      if (!this.isPlainObject(project.editorial) || !this.isPlainObject(project.institutional)) {
+        this.toast.error('Falha ao carregar projeto', 'Os dados do projeto vieram em formato inválido. Nada foi alterado.')
+        this.closeManager()
+        return
+      }
       this.managerProject = project
       this.edit = this.buildEdit(project)
       this.newOpportunity = { descricao: '', curso_ids: [] }
     })
+  }
+
+  private isPlainObject(value: unknown): boolean {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
   }
 
   closeManager() {
@@ -131,7 +140,7 @@ export class ProfessorProjectsComponent implements OnInit {
   }
 
   saveProject() {
-    if (!this.managerProject || !this.edit) return
+    if (this.loadingProject || !this.managerProject || !this.edit) return
 
     const descricaoCurta = this.edit.descricao_curta.trim()
     const descricao = this.edit.descricao.trim()

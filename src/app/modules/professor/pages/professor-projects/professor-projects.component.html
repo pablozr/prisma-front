@@ -188,7 +188,7 @@
                   <button
                     type="button"
                     class="professor-btn"
-                    [disabled]="savingProject"
+                    [disabled]="savingProject || loadingProject"
                     (click)="saveProject()"
                   >
                     {{ savingProject ? "Salvando..." : "Salvar conteúdo" }}

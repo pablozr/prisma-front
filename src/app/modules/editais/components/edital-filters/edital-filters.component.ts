@@ -16,6 +16,8 @@ interface IOption<T = string | number> {
   icon?: string
 }
 
+type IArrayFilterKey = 'areaIds' | 'centerIds' | 'academicUnitIds' | 'courseIds'
+
 type IFilterChipType =
   | 'search'
   | 'area'
@@ -78,13 +80,14 @@ export class EditalFiltersComponent implements OnChanges {
   }
 
   get activeCount(): number {
-    let n = 0
-    if (this.filters.search.trim()) n++
-    if (this.filters.areaIds.length) n++
-    if (this.filters.courseIds.length) n++
-    if (this.filters.centerIds.length) n++
-    if (this.filters.academicUnitIds.length) n++
-    return n
+    const { areaIds, courseIds, centerIds, academicUnitIds } = this.filters
+    return (
+      (this.filters.search?.trim() ? 1 : 0) +
+      (areaIds?.length ?? 0) +
+      (courseIds?.length ?? 0) +
+      (centerIds?.length ?? 0) +
+      (academicUnitIds?.length ?? 0)
+    )
   }
 
   get activeFilters(): IActiveFilterChip[] {
@@ -121,7 +124,7 @@ export class EditalFiltersComponent implements OnChanges {
   }
 
   private updateAcademicUnitOptions() {
-    const selectedCenterIds = new Set(this.filters.centerIds)
+    const selectedCenterIds = new Set(this.filters.centerIds ?? [])
     const academicUnits = this.units.filter(unit => unit.unit_type === 'unidade')
     const visibleAcademicUnits = selectedCenterIds.size
       ? academicUnits.filter(unit => unit.parent_unit_id != null && selectedCenterIds.has(unit.parent_unit_id))
@@ -140,10 +143,20 @@ export class EditalFiltersComponent implements OnChanges {
     this.onChange()
   }
 
+  onMultiSelectClear(key: IArrayFilterKey) {
+    this.filters[key] = []
+    if (key === 'centerIds') {
+      this.onCenterChange()
+      return
+    }
+    this.onChange()
+  }
+
   onCenterChange() {
+    this.filters.centerIds ??= []
     this.updateAcademicUnitOptions()
     const visibleAcademicUnitIds = new Set(this.academicUnitOptions.map(option => option.value))
-    this.filters.academicUnitIds = this.filters.academicUnitIds.filter(id => visibleAcademicUnitIds.has(id))
+    this.filters.academicUnitIds = (this.filters.academicUnitIds ?? []).filter(id => visibleAcademicUnitIds.has(id))
     this.onChange()
   }
 
@@ -155,17 +168,17 @@ export class EditalFiltersComponent implements OnChanges {
         this.filters.search = ''
         break
       case 'area':
-        this.filters.areaIds = this.filters.areaIds.filter(id => id !== value)
+        this.filters.areaIds = (this.filters.areaIds ?? []).filter(id => id !== value)
         break
       case 'center':
-        this.filters.centerIds = this.filters.centerIds.filter(id => id !== value)
+        this.filters.centerIds = (this.filters.centerIds ?? []).filter(id => id !== value)
         this.onCenterChange()
         return
       case 'academicUnit':
-        this.filters.academicUnitIds = this.filters.academicUnitIds.filter(id => id !== value)
+        this.filters.academicUnitIds = (this.filters.academicUnitIds ?? []).filter(id => id !== value)
         break
       case 'course':
-        this.filters.courseIds = this.filters.courseIds.filter(id => id !== value)
+        this.filters.courseIds = (this.filters.courseIds ?? []).filter(id => id !== value)
         break
       default:
         return
@@ -182,10 +195,10 @@ export class EditalFiltersComponent implements OnChanges {
     chips: IActiveFilterChip[],
     type: Extract<IFilterChipType, 'area' | 'center' | 'academicUnit' | 'course'>,
     prefix: string,
-    selectedValues: number[],
+    selectedValues: number[] | null | undefined,
     options: IOption<number>[]
   ) {
-    for (const value of selectedValues) {
+    for (const value of selectedValues ?? []) {
       chips.push({
         key: `${type}-${value}`,
         label: `${prefix}: ${this.resolveOptionLabel(options, value)}`,

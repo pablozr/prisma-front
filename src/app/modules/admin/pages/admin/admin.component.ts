@@ -320,6 +320,10 @@ export class AdminComponent implements OnInit {
     return ({ running: 'Em andamento', success: 'Concluída', partial: 'Concluída com pendências', failed: 'Falhou' }[status] ?? status)
   }
 
+  managerSourceLabel(source: string): string {
+    return ({ coordinator: 'coordenador(a)', server_participant: 'servidor(a) participante' }[source] ?? source)
+  }
+
   syncSourceLabel(source: string): string {
     return ['sie', 'sie_api'].includes(source.toLowerCase()) ? 'SIE' : source
   }

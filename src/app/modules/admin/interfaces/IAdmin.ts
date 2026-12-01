@@ -52,6 +52,8 @@ export interface IAdminProjectManager {
   person_id: number
   user_id: number | null
   profile: 'professor' | 'tecnico' | 'aluno' | string
+  full_name: string
+  institutional_email: string | null
   permission_source: string
 }
 

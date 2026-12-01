@@ -242,7 +242,7 @@ export function buildAdminProjects(): IAdminProject[] {
       is_visible: true,
       updated_at: '2024-06-01T10:00:00.000Z',
       published_at: '2024-05-01T00:00:00.000Z',
-      managers: [{ person_id: 1, user_id: 3, profile: 'professor', permission_source: 'sie' }]
+      managers: [{ person_id: 1, user_id: 3, profile: 'professor', permission_source: 'coordinator', full_name: 'Ana Martins', institutional_email: 'ana.martins@unirio.br' }]
     }
   ]
 }
