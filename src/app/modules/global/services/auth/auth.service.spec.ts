@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { Router, UrlTree } from '@angular/router'
+import { convertToParamMap, UrlTree } from '@angular/router'
 import { RouterTestingModule } from '@angular/router/testing'
 import { UsersService } from '../users/users.service'
 import { AuthService } from './auth.service'
@@ -53,5 +53,34 @@ describe('AuthService', () => {
     )
 
     expect(result).toBeTrue()
+  })
+
+  it('envia visitante para o login com returnUrl da rota pedida', async () => {
+    Object.defineProperty(usersService, 'currentUser', { value: null, configurable: true })
+
+    const result = await service.canActivate(
+      { routeConfig: { path: 'catalogo' } } as any,
+      { url: '/catalogo?q=saude' } as any
+    )
+
+    expect((result as UrlTree).toString()).toBe('/signin?returnUrl=%2Fcatalogo%3Fq%3Dsaude')
+  })
+
+  it('usuário autenticado em /signin volta para o returnUrl válido', async () => {
+    const result = await service.canActivate(
+      { routeConfig: { path: 'signin' }, queryParamMap: convertToParamMap({ returnUrl: '/catalogo?q=saude' }) } as any,
+      {} as any
+    )
+
+    expect((result as UrlTree).toString()).toBe('/catalogo?q=saude')
+  })
+
+  it('usuário autenticado em /signin ignora returnUrl externo', async () => {
+    const result = await service.canActivate(
+      { routeConfig: { path: 'signin' }, queryParamMap: convertToParamMap({ returnUrl: 'https://evil.com' }) } as any,
+      {} as any
+    )
+
+    expect((result as UrlTree).toString()).toBe('/home')
   })
 })

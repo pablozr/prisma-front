@@ -6,6 +6,7 @@ import { SidebarComponent } from '../sidebar/sidebar.component'
 import { ISigninData } from '../../interfaces/ISignin'
 import { UsersService } from '../../services/users/users.service'
 import { ThemeService } from '../../services/theme/theme.service'
+import { sanitizeReturnUrl } from '../../utils/return-url.utils'
 
 @Component({
   selector: 'app-header',
@@ -25,6 +26,7 @@ export class HeaderComponent {
   menuOpen = false
   isDark = true
   sessionReady = false
+  private signinParams: { url: string; params: Record<string, string> | null } | null = null
 
   private readonly roleMap: Record<string, string> = {
     admin: 'Administrador',
@@ -35,6 +37,15 @@ export class HeaderComponent {
 
   get isAuthenticated(): boolean {
     return !!this.userData?.user
+  }
+
+  get signinQueryParams(): Record<string, string> | null {
+    const url = this.router.url
+    if (this.signinParams?.url !== url) {
+      const returnUrl = sanitizeReturnUrl(url)
+      this.signinParams = { url, params: returnUrl && returnUrl !== '/' && returnUrl !== '/home' ? { returnUrl } : null }
+    }
+    return this.signinParams.params
   }
 
   get initials(): string {

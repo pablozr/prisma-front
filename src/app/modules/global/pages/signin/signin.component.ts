@@ -12,6 +12,7 @@ import { LoadingComponent } from '../../components/loading/loading.component'
 import { UsersService } from '../../services/users/users.service'
 import { RippleModule } from 'primeng/ripple'
 import { AUTH_ROUTES } from '../../constants/apiConfig'
+import { sanitizeReturnUrl } from '../../utils/return-url.utils'
 
 type SigninTab = 'community' | 'admin'
 
@@ -63,6 +64,7 @@ export class SigninComponent implements OnInit {
   visiblePassword = false
   activeTab: SigninTab = 'community'
   googleLoginLoading = false
+  private returnUrl: string | null = null
 
   ngOnInit() {
     this.loginForm = new FormGroup({
@@ -70,13 +72,18 @@ export class SigninComponent implements OnInit {
       password: new FormControl('', [Validators.required, Validators.minLength(8), Validators.maxLength(128), noEdgeWhitespace])
     })
 
+    this.returnUrl = sanitizeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'))
+
     const loginError = this.route.snapshot.queryParamMap.get('error')
     if (loginError) {
       const errorToast = LOGIN_ERROR_TOASTS[loginError] ?? DEFAULT_LOGIN_ERROR_TOAST
       this.toast.error(errorToast.title, errorToast.message)
       this.activeTab = 'community'
       this.googleLoginLoading = false
-      window.history.replaceState({}, document.title, window.location.pathname)
+      const remaining = new URLSearchParams(window.location.search)
+      remaining.delete('error')
+      const query = remaining.toString()
+      window.history.replaceState({}, document.title, window.location.pathname + (query ? `?${query}` : ''))
     }
   }
 
@@ -103,7 +110,7 @@ export class SigninComponent implements OnInit {
 
     if (response) {
       this.isInvalid = false
-      this.router.navigate([this.usersServices.getDefaultRoute()])
+      this.router.navigateByUrl(this.returnUrl ?? this.usersServices.getDefaultRoute())
     }
   }
 
@@ -117,6 +124,6 @@ export class SigninComponent implements OnInit {
     }
 
     this.googleLoginLoading = true
-    window.location.href = AUTH_ROUTES.googleStart
+    window.location.href = AUTH_ROUTES.googleStart + (this.returnUrl ? `?return_url=${encodeURIComponent(this.returnUrl)}` : '')
   }
 }

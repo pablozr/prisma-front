@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { ProjectsService } from './projects.service'
+import { IProjectsListResponse, ProjectsService } from './projects.service'
 import { AppToastService } from '../../../global/services/toast/app-toast.service'
 
 describe('ProjectsService', () => {
@@ -48,6 +48,7 @@ describe('ProjectsService', () => {
     expect(request.request.params.getAll('centro_ids')).toEqual(['5'])
     expect(request.request.params.getAll('unidade_ids')).toEqual(['6'])
     expect(request.request.params.get('ordenacao')).toBe('titulo_asc')
+    expect(request.request.params.has('incluir_facetas')).toBeFalse()
     expect(request.request.params.has('deadline')).toBeFalse()
     expect(request.request.params.has('modality')).toBeFalse()
     request.flush({
@@ -76,5 +77,27 @@ describe('ProjectsService', () => {
     secondRequest.flush({ message: 'ok', data: [{ id: 50, name: 'Área 50', slug: 'area-50' }] })
 
     expect(areas).toHaveSize(51)
+  })
+
+  it('requests facets on demand and maps them to the front-end shape', () => {
+    let result: IProjectsListResponse | undefined
+    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' }, 1, 9, false, true)
+      .subscribe(response => (result = response))
+
+    const request = http.expectOne(request => request.url.endsWith('/projects'))
+    expect(request.request.params.get('incluir_facetas')).toBe('true')
+    request.flush({
+      data: {
+        projetos: [],
+        paginacao: { page: 1, page_size: 9, total: 0, total_pages: 0 },
+        facetas: { areas: [{ id: 1, total: 2 }], centros: [{ id: 2, total: 3 }], unidades: [{ id: 3, total: 4 }], cursos: [{ id: 4, total: 5 }] },
+        total_catalogo: 40
+      }
+    })
+
+    expect(result).toEqual(jasmine.objectContaining({
+      catalogueTotal: 40,
+      facets: { areas: [{ id: 1, total: 2 }], centers: [{ id: 2, total: 3 }], units: [{ id: 3, total: 4 }], courses: [{ id: 4, total: 5 }] }
+    }))
   })
 })

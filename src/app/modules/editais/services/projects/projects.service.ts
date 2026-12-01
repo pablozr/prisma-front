@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core'
 import { HttpClient, HttpParams } from '@angular/common/http'
 import { EMPTY, Observable, catchError, expand, map, of, reduce, shareReplay, throwError } from 'rxjs'
-import { ICourse, IOrganizationalUnit, IProject, IProjectArea, IProjectFilters } from '../../interfaces/IProject'
+import { ICourse, IFacetCount, IOrganizationalUnit, IProject, IProjectArea, IProjectFacets, IProjectFilters } from '../../interfaces/IProject'
 import { API_BASE_URL } from '../../../global/constants/apiConfig'
 import { AppToastService } from '../../../global/services/toast/app-toast.service'
 import { extractHttpErrorDetail } from '../../../global/utils/http.utils'
@@ -19,6 +19,13 @@ interface IProjectsListPayload {
     total: number
     total_pages: number
   }
+  facetas?: {
+    areas: IFacetCount[]
+    centros: IFacetCount[]
+    unidades: IFacetCount[]
+    cursos: IFacetCount[]
+  }
+  total_catalogo?: number
 }
 
 interface IProjectDetailsPayload {
@@ -57,6 +64,8 @@ export interface IProjectsListResponse {
   failed?: boolean
   projects: IProject[]
   pagination: IProjectsPagination
+  facets?: IProjectFacets
+  catalogueTotal?: number
 }
 
 const EDITAIS_ROUTES = {
@@ -75,10 +84,10 @@ export class ProjectsService {
   private readonly projectDetailsCache = new Map<number, Observable<IProject>>()
   private readonly cataloguePageSize = 50
 
-  listProjects(filters: IProjectFilters, page = 1, pageSize = 20, notifyError = true): Observable<IProjectsListResponse> {
+  listProjects(filters: IProjectFilters, page = 1, pageSize = 20, notifyError = true, includeFacets = false): Observable<IProjectsListResponse> {
     return this.http
       .get<IApiResponse<IProjectsListPayload>>(EDITAIS_ROUTES.listProjects, {
-        params: this.buildProjectsParams(filters, page, pageSize)
+        params: this.buildProjectsParams(filters, page, pageSize, includeFacets)
       })
       .pipe(
         map(({ data }) => ({
@@ -88,7 +97,14 @@ export class ProjectsService {
             pageSize: data.paginacao.page_size,
             total: data.paginacao.total,
             totalPages: data.paginacao.total_pages
-          }
+          },
+          facets: data.facetas && {
+            areas: data.facetas.areas,
+            centers: data.facetas.centros,
+            units: data.facetas.unidades,
+            courses: data.facetas.cursos
+          },
+          catalogueTotal: data.total_catalogo
         })),
         catchError(error => {
           if (notifyError) this.toast.error('Falha ao carregar projetos', this.extractDetail(error, 'Não foi possível carregar o catálogo de projetos.'))
@@ -155,7 +171,7 @@ export class ProjectsService {
     )
   }
 
-  private buildProjectsParams(filters: IProjectFilters, page: number, pageSize: number): HttpParams {
+  private buildProjectsParams(filters: IProjectFilters, page: number, pageSize: number, includeFacets: boolean): HttpParams {
     let params = new HttpParams({
       fromObject: { page: String(page), page_size: String(pageSize) }
     })
@@ -166,6 +182,7 @@ export class ProjectsService {
     params = this.appendArrayQueryParam(params, 'unidade_ids', filters.academicUnitIds)
     params = this.appendArrayQueryParam(params, 'curso_ids', filters.courseIds)
     if (filters.sort === 'alphabetical') params = params.set('ordenacao', 'titulo_asc')
+    if (includeFacets) params = params.set('incluir_facetas', 'true')
     return params
   }
 

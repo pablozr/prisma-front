@@ -85,7 +85,7 @@
             }
           </div>
         } @else if (sessionReady) {
-          <a class="prisma-header__signin" routerLink="/signin"
+          <a class="prisma-header__signin" routerLink="/signin" [queryParams]="signinQueryParams"
             ><span>Acesso institucional</span
             ><i class="pi pi-arrow-right" aria-hidden="true"></i
           ></a>

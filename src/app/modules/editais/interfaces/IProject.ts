@@ -76,3 +76,15 @@ export interface IProjectFilters {
   academicUnitIds: number[]
   sort: 'recent' | 'alphabetical'
 }
+
+export interface IFacetCount {
+  id: number
+  total: number
+}
+
+export interface IProjectFacets {
+  areas: IFacetCount[]
+  centers: IFacetCount[]
+  units: IFacetCount[]
+  courses: IFacetCount[]
+}

@@ -3,6 +3,7 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@a
 import { Observable } from 'rxjs'
 import { UserRole } from '../../interfaces/IUser'
 import { UsersService } from '../users/users.service'
+import { sanitizeReturnUrl } from '../../utils/return-url.utils'
 
 @Injectable({
   providedIn: 'root'
@@ -35,7 +36,8 @@ export class AuthService {
     const publicRoutes = ['signin']
 
     if (publicRoutes.includes(path) && isAuthenticated) {
-      return this.router.createUrlTree([this.usersService.getDefaultRoute()])
+      const returnUrl = sanitizeReturnUrl(next.queryParamMap.get('returnUrl'))
+      return this.router.parseUrl(returnUrl ?? this.usersService.getDefaultRoute())
     }
 
     if (publicRoutes.includes(path) && !isAuthenticated) {
@@ -43,7 +45,7 @@ export class AuthService {
     }
 
     if (!isAuthenticated) {
-      return this.router.createUrlTree(['/signin'])
+      return this.router.createUrlTree(['/signin'], { queryParams: { returnUrl: state.url } })
     }
 
     const role = this.usersService.currentUser?.user?.role

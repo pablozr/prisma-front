@@ -6,9 +6,12 @@ import { MultiSelectModule } from 'primeng/multiselect'
 import {
   ICourse,
   IOrganizationalUnit,
+  IFacetCount,
   IProjectArea,
+  IProjectFacets,
   IProjectFilters
 } from '../../interfaces/IProject'
+import { buildUnitLabels } from '../../utils/unit-label.utils'
 
 interface IOption<T = string | number> {
   label: string
@@ -50,6 +53,7 @@ export class EditalFiltersComponent implements OnChanges {
   @Input({ required: true }) courses: ICourse[] = []
   @Input({ required: true }) units: IOrganizationalUnit[] = []
   @Input() resultCount: number | null = 0
+  @Input() facets: IProjectFacets | null = null
 
   @Output() filtersChange = new EventEmitter<IProjectFilters>()
   @Output() reset = new EventEmitter<void>()
@@ -61,15 +65,19 @@ export class EditalFiltersComponent implements OnChanges {
   centerOptions: IOption<number>[] = []
   academicUnitOptions: IOption<number>[] = []
 
+  private unitLabels = new Map<number, string>()
+
   ngOnChanges() {
-    this.areaOptions = this.areas.map(a => ({ label: a.name, value: a.id }))
-    this.courseOptions = this.courses.map(c => ({
-      label: c.name,
-      value: c.id
-    }))
+    this.unitLabels = buildUnitLabels(this.units)
+    this.areaOptions = this.areas
+      .filter(a => this.isAvailable(this.facets?.areas, a.id, this.filters?.areaIds))
+      .map(a => ({ label: a.name, value: a.id }))
+    this.courseOptions = this.courses
+      .filter(c => this.isAvailable(this.facets?.courses, c.id, this.filters?.courseIds))
+      .map(c => ({ label: c.name, value: c.id }))
 
     this.centerOptions = this.units
-      .filter(unit => unit.unit_type === 'centro')
+      .filter(unit => unit.unit_type === 'centro' && this.isAvailable(this.facets?.centers, unit.id, this.filters?.centerIds))
       .map(unit => this.toUnitOption(unit))
 
     this.updateAcademicUnitOptions()
@@ -118,9 +126,14 @@ export class EditalFiltersComponent implements OnChanges {
 
   private toUnitOption(unit: IOrganizationalUnit): IOption<number> {
     return {
-      label: unit.name,
+      label: this.unitLabels.get(unit.id) ?? unit.name,
       value: unit.id
     }
+  }
+
+  private isAvailable(facetList: IFacetCount[] | undefined, id: number, selectedIds: number[] | null | undefined): boolean {
+    if (!facetList) return true
+    return (selectedIds ?? []).includes(id) || facetList.some(facet => facet.id === id && facet.total > 0)
   }
 
   private updateAcademicUnitOptions() {
@@ -130,7 +143,9 @@ export class EditalFiltersComponent implements OnChanges {
       ? academicUnits.filter(unit => unit.parent_unit_id != null && selectedCenterIds.has(unit.parent_unit_id))
       : academicUnits
 
-    this.academicUnitOptions = visibleAcademicUnits.map(unit => this.toUnitOption(unit))
+    this.academicUnitOptions = visibleAcademicUnits
+      .filter(unit => this.isAvailable(this.facets?.units, unit.id, this.filters.academicUnitIds))
+      .map(unit => this.toUnitOption(unit))
   }
 
   onChange() {

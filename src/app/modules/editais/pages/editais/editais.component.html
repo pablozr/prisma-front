@@ -13,7 +13,7 @@
         </p>
       </div>
       <div class="editais-hero__count" aria-label="Total de projetos">
-        <strong>{{ loading || loadFailed ? "—" : totalProjects }}</strong
+        <strong>{{ catalogueTotal ?? "—" }}</strong
         ><span>projetos no catálogo</span><small>Consulta pública</small>
       </div>
     </header>
@@ -23,6 +23,7 @@
       [areas]="areas"
       [courses]="courses"
       [units]="units"
+      [facets]="facets"
       [resultCount]="loading || loadFailed ? null : totalProjects"
       (filtersChange)="onFiltersChange($event)"
       (reset)="onReset()"
