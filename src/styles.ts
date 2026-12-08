@@ -42,31 +42,31 @@ export const InstitutionalPortal = definePreset(Aura, {
   },
   semantic: {
     primary: {
-      50: '{navy.50}',
-      100: '{navy.100}',
-      200: '{navy.200}',
-      300: '{navy.300}',
-      400: '{navy.400}',
-      500: '{navy.500}',
-      600: '{navy.600}',
-      700: '{navy.700}',
-      800: '{navy.800}',
-      900: '{navy.900}',
-      950: '{navy.950}'
+      50: '#e8f2f8',
+      100: '#cfe3f0',
+      200: '#a3c9e0',
+      300: '#6fa8cb',
+      400: '#2f7aa6',
+      500: '#004169',
+      600: '#132e53',
+      700: '#0f2442',
+      800: '#0b1b32',
+      900: '#071222',
+      950: '#030913'
     },
     focusRing: {
       width: '2px',
       style: 'solid',
-      color: '{navy.500}',
+      color: '{primary.500}',
       offset: '2px'
     },
     colorScheme: {
       light: {
         primary: {
-          color: '{navy.600}',
+          color: '{primary.500}',
           inverseColor: '#ffffff',
-          hoverColor: '{navy.700}',
-          activeColor: '{navy.800}'
+          hoverColor: '{primary.600}',
+          activeColor: '{primary.700}'
         },
         highlight: {
           background: '#d2e4ff',
@@ -91,7 +91,7 @@ export const InstitutionalPortal = definePreset(Aura, {
       },
       dark: {
         primary: {
-          color: '#89bcfa',
+          color: '#91cceb',
           inverseColor: '{navy.700}',
           hoverColor: '#a0caff',
           activeColor: '#d2e4ff'
@@ -103,23 +103,54 @@ export const InstitutionalPortal = definePreset(Aura, {
           focusColor: '#ffffff'
         },
         surface: {
-          0: '#111d28',
-          50: '#1a2a38',
-          100: '#223644',
-          200: '#3a3a3a',
-          300: '#454545',
-          400: '#525252',
+          0: '#ffffff',
+          50: '#edf3f7',
+          100: '#dde5eb',
+          200: '#c2c7d1',
+          300: '#a3acb8',
+          400: '#8a9099',
           500: '#727781',
-          600: '#8a9099',
-          700: '#c2c7d1',
-          800: '#dde5eb',
-          900: '#edf3f7',
-          950: '#ffffff'
+          600: '#3e5466',
+          700: '#2c4253',
+          800: '#223644',
+          900: '#1a2a38',
+          950: '#111d28'
         }
       }
     }
   },
   components: {
+    tabs: {
+      activeBar: { height: '0', bottom: '0' },
+      colorScheme: {
+        light: {
+          tab: { activeBackground: '{primary.50}', activeColor: '{primary.500}' }
+        },
+        dark: {
+          tab: { activeBackground: 'rgba(145, 204, 235, 0.12)', activeColor: '{primary.color}' }
+        }
+      }
+    },
+    datatable: {
+      colorScheme: {
+        light: {
+          headerCell: { background: '#f3f7fa', color: '#004169' }
+        },
+        dark: {
+          headerCell: { background: '#1c3446', color: '#9fd0ec' }
+        }
+      }
+    },
+    paginator: {
+      colorScheme: {
+        light: {
+          navButton: { selectedBackground: '{primary.500}', selectedColor: '#ffffff' }
+        },
+        dark: {
+          navButton: { selectedBackground: '{primary.color}', selectedColor: '{navy.700}' }
+        }
+      }
+    },
     toast: {
       root: {
         width: 'min(22rem, calc(100vw - 2rem))',

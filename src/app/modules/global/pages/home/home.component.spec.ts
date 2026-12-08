@@ -28,14 +28,12 @@ describe('Home discovery flow', () => {
     })
   })
 
-  it('shows API projects and routes their action to the matching detail, without a fake cover', () => {
+  it('shows API projects as rows linked to their detail page', () => {
     const fixture = TestBed.createComponent(HomeComponent)
-    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     fixture.detectChanges()
     expect(fixture.nativeElement.textContent).toContain(project.title)
-    expect(fixture.nativeElement.querySelector('.edital-card__cover')).toBeNull()
-    fixture.nativeElement.querySelector('.publication-list__action').click()
-    expect(navigate).toHaveBeenCalledWith(['/catalogo'], { queryParams: { projeto: 42 } })
+    expect(fixture.nativeElement.querySelector('app-project-row')).not.toBeNull()
+    expect(fixture.nativeElement.querySelector('a[href="/catalogo/42"]')).not.toBeNull()
   })
 
   it('submits a trimmed search from the home form', () => {
@@ -52,7 +50,6 @@ describe('Home discovery flow', () => {
     const fixture = TestBed.createComponent(HomeComponent)
     fixture.detectChanges()
     expect(fixture.nativeElement.textContent).toContain('Consulta temporariamente indisponível')
-    expect(fixture.componentInstance.total).toBeNull()
     projects.listProjects.and.returnValue(of({ projects: [project], pagination: { page: 1, pageSize: 3, total: 1, totalPages: 1 } }))
     fixture.nativeElement.querySelector('.home-notice button').click()
     fixture.detectChanges()

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core'
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { AppToastService } from '../toast/app-toast.service'
 import { BehaviorSubject } from 'rxjs'
 import { firstValueFrom } from 'rxjs'
@@ -8,6 +8,8 @@ import { ISigninData, ISigninRequest, ISigninResponse } from '../../interfaces/I
 import { ILogoutResponse, IMeResponse, IRefreshResponse } from '../../interfaces/IAuth'
 import { AUTH_ROUTES } from '../../constants/apiConfig'
 import { extractHttpErrorDetail } from '../../utils/http.utils'
+
+export type SigninResult = { ok: true } | { ok: false; invalidCredentials: boolean; message: string }
 
 @Injectable({
   providedIn: 'root'
@@ -52,13 +54,15 @@ export class UsersService {
 
   // ----- Auth -----
 
-  async signin(data: ISigninRequest): Promise<boolean> {
+  async signin(data: ISigninRequest): Promise<SigninResult> {
     try {
       await firstValueFrom(this.http.post<ISigninResponse>(AUTH_ROUTES.login, data, this.withCreds))
-      return await this.me()
+      if (await this.me()) return { ok: true }
+      return { ok: false, invalidCredentials: false, message: 'Não foi possível carregar sua sessão. Tente novamente.' }
     } catch (err) {
-      this.toast.error('Falha no login', extractHttpErrorDetail(err, 'Email ou senha incorretos'))
-      return false
+      const invalidCredentials = err instanceof HttpErrorResponse && err.status === 400
+      const fallback = invalidCredentials ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar. Tente novamente em instantes.'
+      return { ok: false, invalidCredentials, message: extractHttpErrorDetail(err, fallback) }
     }
   }
 

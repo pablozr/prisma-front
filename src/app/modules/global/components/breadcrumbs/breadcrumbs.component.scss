@@ -80,13 +80,41 @@
 }
 
 .prisma-breadcrumbs__sep {
-  font-size: 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1;
   color: var(--on-surface-variant);
-  opacity: 0.45;
+  opacity: 0.6;
   margin: 0 2px;
 }
 
 .prisma-breadcrumbs__item--current .prisma-breadcrumbs__icon {
   color: var(--primary-color);
   opacity: 1;
+}
+
+.breadcrumbs--inverse {
+  .prisma-breadcrumbs__list {
+    font-size: 13px;
+    color: #b9cfe2;
+  }
+  .prisma-breadcrumbs__link {
+    color: #fff;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline-color: #fff;
+    }
+  }
+  .prisma-breadcrumbs__current {
+    color: #b9cfe2;
+    font-weight: 500;
+  }
+  .prisma-breadcrumbs__sep {
+    color: #b9cfe2;
+    opacity: 1;
+  }
 }

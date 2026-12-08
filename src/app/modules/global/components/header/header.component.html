@@ -23,20 +23,61 @@
       >
         <img
           src="assets/images/novo-logo.png"
-          alt="UNIRIO"
+          alt=""
           class="prisma-header__logo"
           width="160"
           height="53"
           decoding="async"
         />
-        <span class="prisma-header__brand-copy"
-          ><span class="prisma-header__title">PRISMA</span
-          ><span class="prisma-header__subtitle"
-            >Projetos acadêmicos</span
-          ></span
-        >
+        <span class="prisma-header__sep" aria-hidden="true"></span
+        ><span class="prisma-header__title">Prisma</span>
       </a>
+      <nav class="portal-nav" aria-label="Navegação do portal">
+        <a
+          routerLink="/home"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Início</a
+        ><a
+          routerLink="/catalogo"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >Projetos</a
+        >
+        @if (
+          ["professor", "tecnico", "admin"].includes(userData?.user?.role || "")
+        ) {
+          <a
+            routerLink="/my-projects"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >Meus projetos</a
+          >
+        }
+        @if (userData?.user?.role === "admin") {
+          <a
+            routerLink="/admin"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >Administração</a
+          >
+        }
+      </nav>
       <div class="prisma-header__right">
+        <button
+          type="button"
+          class="prisma-header__theme"
+          (click)="toggleTheme()"
+          [attr.aria-label]="isDark ? 'Ativar tema claro' : 'Ativar tema escuro'"
+          [title]="isDark ? 'Tema claro' : 'Tema escuro'"
+        >
+          <i
+            class="pi"
+            [class.pi-sun]="isDark"
+            [class.pi-moon]="!isDark"
+            aria-hidden="true"
+          ></i>
+        </button>
         @if (sessionReady && isAuthenticated) {
           <div class="prisma-account">
             <button
@@ -85,64 +126,14 @@
             }
           </div>
         } @else if (sessionReady) {
-          <a class="prisma-header__signin" routerLink="/signin" [queryParams]="signinQueryParams"
-            ><span>Acesso institucional</span
-            ><i class="pi pi-arrow-right" aria-hidden="true"></i
-          ></a>
+          <a
+            class="prisma-header__signin"
+            routerLink="/signin"
+            [queryParams]="signinQueryParams"
+            >Entrar</a
+          >
         }
       </div>
-    </div>
-  </div>
-  <div class="prisma-navigation">
-    <div class="prisma-navigation__inner">
-      @if (isAuthenticated) {
-        <app-sidebar />
-      }
-      <nav class="portal-nav" aria-label="Navegação do portal">
-        <a
-          routerLink="/home"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          >Início</a
-        ><a
-          routerLink="/catalogo"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          >Catálogo de projetos</a
-        >
-        @if (
-          ["professor", "tecnico", "admin"].includes(userData?.user?.role || "")
-        ) {
-          <a
-            routerLink="/my-projects"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            >Meus projetos</a
-          >
-        }
-        @if (userData?.user?.role === "admin") {
-          <a
-            routerLink="/admin"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            >Administração</a
-          >
-        }
-      </nav>
-      <button
-        type="button"
-        class="prisma-header__theme"
-        (click)="toggleTheme()"
-        [attr.aria-label]="isDark ? 'Ativar tema claro' : 'Ativar tema escuro'"
-        [title]="isDark ? 'Tema claro' : 'Tema escuro'"
-      >
-        <i
-          class="pi"
-          [class.pi-sun]="isDark"
-          [class.pi-moon]="!isDark"
-          aria-hidden="true"
-        ></i>
-      </button>
     </div>
   </div>
 </header>

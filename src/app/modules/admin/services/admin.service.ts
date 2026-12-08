@@ -36,8 +36,7 @@ export class AdminService {
         this.http.get<IApiResponse<{ metrics: IAdminMetrics }>>(`${this.endpoint}/metrics`, this.withCreds)
       )
       return res?.data?.metrics ?? null
-    } catch (err) {
-      this.toast.error('Erro ao carregar métricas', extractHttpErrorDetail(err, 'Tente novamente.'))
+    } catch {
       return null
     }
   }
@@ -53,8 +52,7 @@ export class AdminService {
         )
       )
       return res?.data ?? null
-    } catch (err) {
-      this.toast.error('Erro ao carregar usuários', extractHttpErrorDetail(err, 'Tente novamente.'))
+    } catch {
       return null
     }
   }
@@ -83,8 +81,7 @@ export class AdminService {
         )
       )
       return res?.data ?? null
-    } catch (err) {
-      this.toast.error('Erro ao carregar projetos', extractHttpErrorDetail(err, 'Tente novamente.'))
+    } catch {
       return null
     }
   }
@@ -116,8 +113,7 @@ export class AdminService {
         )
       )
       return res?.data ?? null
-    } catch (err) {
-      this.toast.error('Erro ao carregar sincronizações', extractHttpErrorDetail(err, 'Tente novamente.'))
+    } catch {
       return null
     }
   }
@@ -132,8 +128,7 @@ export class AdminService {
         )
       )
       return res?.data ?? null
-    } catch (err) {
-      this.toast.error('Erro ao carregar falhas da sincronização', extractHttpErrorDetail(err, 'Tente novamente.'))
+    } catch {
       return null
     }
   }

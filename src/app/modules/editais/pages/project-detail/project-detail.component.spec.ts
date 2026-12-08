@@ -1,0 +1,116 @@
+import { TestBed } from '@angular/core/testing'
+import { HttpErrorResponse } from '@angular/common/http'
+import { Title } from '@angular/platform-browser'
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
+import { provideNoopAnimations } from '@angular/platform-browser/animations'
+import { of, throwError } from 'rxjs'
+import { ProjectDetailComponent } from './project-detail.component'
+import { ProjectsService } from '../../services/projects/projects.service'
+import { UsersService } from '../../../global/services/users/users.service'
+import { IProject } from '../../interfaces/IProject'
+
+const project = {
+  id: 7,
+  sie_project_id: 70,
+  process_code: '2024/0007',
+  title: 'Projeto de teste',
+  contacts: [{ full_name: 'Ana Souza', institutional_email: 'ana@unirio.br', role: 'professor' }],
+  institutional: {
+    summary: 'Resumo institucional',
+    type: 'Pesquisa',
+    status: 'Em andamento',
+    starts_at: '2023-03-01',
+    ends_at: '2025-12-31',
+    center: { id: 1, name: 'Centro A', unit_type: 'centro' },
+    executing_unit: null
+  },
+  editorial: { short_description: 'Descrição curta', description: 'Texto longo', areas: [{ id: 3, name: 'Saúde', slug: 'saude' }], courses: [], cover: null },
+  opportunities: [{ id: 1, description: 'Bolsa de iniciação', courses: [{ id: 1, name: 'Enfermagem', code: null, offering_unit: null }] }],
+  published_at: '2024-01-01'
+} as unknown as IProject
+
+describe('ProjectDetailComponent', () => {
+  let projects: jasmine.SpyObj<ProjectsService>
+
+  function setup(details$: ReturnType<ProjectsService['getProjectDetails']>) {
+    projects = jasmine.createSpyObj<ProjectsService>('ProjectsService', ['getProjectDetails'])
+    projects.getProjectDetails.and.returnValue(details$)
+    TestBed.configureTestingModule({
+      imports: [ProjectDetailComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '7' })) } },
+        { provide: UsersService, useValue: { user$: of(null), initialized$: of(true) } },
+        { provide: ProjectsService, useValue: projects }
+      ]
+    })
+    const fixture = TestBed.createComponent(ProjectDetailComponent)
+    fixture.detectChanges()
+    return fixture.nativeElement as HTMLElement
+  }
+
+  it('renders the project and sets the document title', () => {
+    const element = setup(of(project))
+
+    expect(element.querySelector('h1')?.textContent).toContain('Projeto de teste')
+    expect(TestBed.inject(Title).getTitle()).toBe('Projeto de teste · PRISMA — UNIRIO')
+    expect(element.querySelector('.detail-callout__link')?.textContent).toContain('Como participar')
+  })
+
+  it('cleans the title and shortens the lede', () => {
+    const element = setup(of({
+      ...project,
+      title: ': PROJETO DE TESTE EM CAIXA ALTA',
+      editorial: { ...project.editorial, short_description: 'palavra '.repeat(50), description: 'Texto completo do projeto' }
+    } as IProject))
+    const lede = element.querySelector('.detail-lede')?.textContent ?? ''
+
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Projeto de teste em caixa alta')
+    expect(TestBed.inject(Title).getTitle()).toBe('Projeto de teste em caixa alta · PRISMA — UNIRIO')
+    expect(lede.endsWith('…')).toBeTrue()
+    expect(lede.length).toBeLessThanOrEqual(241)
+    expect(element.querySelector('.detail-body')?.textContent).toContain('Texto completo do projeto')
+  })
+
+  it('shows the not-found state on a 404', () => {
+    const element = setup(throwError(() => new HttpErrorResponse({ status: 404 })))
+
+    expect(element.querySelector('.portal-state h2')?.textContent).toContain('Projeto não encontrado')
+  })
+
+  it('treats the API 400 for an unknown id as not found', () => {
+    const element = setup(throwError(() => new HttpErrorResponse({ status: 400 })))
+
+    expect(element.querySelector('.portal-state h2')?.textContent).toContain('Projeto não encontrado')
+  })
+
+  it('shows discreet placeholders for missing fields', () => {
+    const element = setup(of({
+      ...project,
+      contacts: [],
+      institutional: { ...project.institutional, summary: null, status: null, starts_at: null, ends_at: null, center: null, executing_unit: null },
+      editorial: { ...project.editorial, short_description: null, description: null, areas: [] }
+    } as unknown as IProject))
+
+    expect(element.querySelectorAll('.detail-facts .detail-missing').length).toBe(4)
+    const labels = Array.from(element.querySelectorAll('.detail-facts dt')).map(dt => dt.textContent?.trim())
+    expect(labels).not.toContain('Áreas')
+    expect(element.textContent).toContain('Este projeto ainda não tem descrição publicada')
+  })
+
+  it('shows the error state and retries the request', () => {
+    const element = setup(throwError(() => new HttpErrorResponse({ status: 500 })))
+
+    expect(element.textContent).toContain('Não foi possível carregar o projeto')
+    const retry = Array.from(element.querySelectorAll('button')).find(button => button.textContent?.includes('Tentar novamente'))
+    retry?.click()
+    expect(projects.getProjectDetails).toHaveBeenCalledTimes(2)
+  })
+
+  it('falls back to a placeholder when the title is empty', () => {
+    const element = setup(of({ ...project, title: '' } as IProject))
+
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Projeto sem título')
+  })
+})

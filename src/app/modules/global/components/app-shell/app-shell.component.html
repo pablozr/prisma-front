@@ -1,0 +1,15 @@
+<app-header />
+<div class="shell">
+  <nav class="shell__nav" aria-label="Área logada">
+    <app-shell-nav />
+  </nav>
+  <main id="conteudo" class="shell__main" tabindex="-1">
+    <button type="button" class="text-action shell__menu-button" (click)="menuOpen = true">
+      <i class="pi pi-bars" aria-hidden="true"></i>Menu
+    </button>
+    <router-outlet />
+  </main>
+</div>
+<p-drawer [(visible)]="menuOpen" position="left" header="Menu" styleClass="shell-drawer">
+  <app-shell-nav (navigate)="menuOpen = false" />
+</p-drawer>

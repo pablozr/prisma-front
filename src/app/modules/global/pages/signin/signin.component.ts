@@ -1,11 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core'
+import { Component, DestroyRef, OnInit, inject } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { InputTextModule } from 'primeng/inputtext'
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms'
 import { ButtonModule } from 'primeng/button'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
-import { CommonModule } from '@angular/common'
 import { AUTH_HERO_IMAGE_PATH } from '../../constants/authHeroImagePath'
-import { AppToastService } from '../../services/toast/app-toast.service'
 import { ButtonThemeComponent } from '../../components/button-theme/button-theme.component'
 import { AuthHeroCaptionComponent } from '../../components/auth-hero-caption/auth-hero-caption.component'
 import { LoadingComponent } from '../../components/loading/loading.component'
@@ -16,12 +15,12 @@ import { sanitizeReturnUrl } from '../../utils/return-url.utils'
 
 type SigninTab = 'community' | 'admin'
 
-type LoginErrorToast = {
+type LoginError = {
   title: string
   message: string
 }
 
-const LOGIN_ERROR_TOASTS: Record<string, LoginErrorToast> = {
+const LOGIN_ERROR_TOASTS: Record<string, LoginError> = {
   google_auth_failed: {
     title: 'Falha na autenticação Google',
     message: 'Não foi possível autenticar com Google. Verifique se você usou uma conta institucional da UNIRIO.'
@@ -32,7 +31,7 @@ const LOGIN_ERROR_TOASTS: Record<string, LoginErrorToast> = {
   }
 }
 
-const DEFAULT_LOGIN_ERROR_TOAST: LoginErrorToast = {
+const DEFAULT_LOGIN_ERROR_TOAST: LoginError = {
   title: 'Não foi possível entrar',
   message: 'Ocorreu um erro durante a autenticação. Tente novamente em instantes.'
 }
@@ -46,7 +45,7 @@ const noEdgeWhitespace: ValidatorFn = (control: AbstractControl): ValidationErro
 @Component({
   selector: 'app-signin',
   standalone: true,
-  imports: [InputTextModule, ButtonModule, CommonModule, ReactiveFormsModule, LoadingComponent, ButtonThemeComponent, AuthHeroCaptionComponent, RippleModule, RouterLink],
+  imports: [InputTextModule, ButtonModule, ReactiveFormsModule, LoadingComponent, ButtonThemeComponent, AuthHeroCaptionComponent, RippleModule, RouterLink],
   templateUrl: './signin.component.html',
   styleUrl: './signin.component.scss',
 })
@@ -54,13 +53,15 @@ export class SigninComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private router = inject(Router)
   usersServices = inject(UsersService)
-  private toast = inject(AppToastService)
+  private destroyRef = inject(DestroyRef)
 
   readonly authHeroSrc = AUTH_HERO_IMAGE_PATH
 
   isLoading = false
   loginForm!: FormGroup
-  isInvalid = false
+  credentialsInvalid = false
+  formError: string | null = null
+  googleError: LoginError | null = null
   visiblePassword = false
   activeTab: SigninTab = 'community'
   googleLoginLoading = false
@@ -72,12 +73,17 @@ export class SigninComponent implements OnInit {
       password: new FormControl('', [Validators.required, Validators.minLength(8), Validators.maxLength(128), noEdgeWhitespace])
     })
 
+    this.loginForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.formError = null
+      this.credentialsInvalid = false
+    })
+
     this.returnUrl = sanitizeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'))
 
     const loginError = this.route.snapshot.queryParamMap.get('error')
     if (loginError) {
       const errorToast = LOGIN_ERROR_TOASTS[loginError] ?? DEFAULT_LOGIN_ERROR_TOAST
-      this.toast.error(errorToast.title, errorToast.message)
+      this.googleError = errorToast
       this.activeTab = 'community'
       this.googleLoginLoading = false
       const remaining = new URLSearchParams(window.location.search)
@@ -90,28 +96,37 @@ export class SigninComponent implements OnInit {
   setTab(tab: SigninTab) {
     if (this.activeTab === tab) return
     this.activeTab = tab
-    this.isInvalid = false
+    this.formError = null
+    this.credentialsInvalid = false
+    this.googleError = null
     if (tab === 'admin') {
       this.googleLoginLoading = false
     }
   }
 
+  fieldInvalid(name: 'email' | 'password'): boolean {
+    const control = this.loginForm.get(name)
+    return this.credentialsInvalid || (!!control && control.invalid && control.touched)
+  }
+
   async onSubmit() {
     if (this.loginForm.invalid) {
-      this.toast.error('Formulário inválido', 'Use um e-mail válido e uma senha entre 8 e 128 caracteres, sem espaços nas extremidades.')
+      this.loginForm.markAllAsTouched()
+      this.formError = 'Use um e-mail válido e uma senha entre 8 e 128 caracteres, sem espaços nas extremidades.'
       return
     }
     this.isLoading = true
     const email = (this.loginForm.value.email as string).trim().toLowerCase()
     const password = (this.loginForm.value.password as string).trim()
-    const response = await this.usersServices.signin({ email, password })
-    this.isInvalid = true
+    const result = await this.usersServices.signin({ email, password })
     this.isLoading = false
 
-    if (response) {
-      this.isInvalid = false
+    if (result.ok) {
       this.router.navigateByUrl(this.returnUrl ?? this.usersServices.getDefaultRoute())
+      return
     }
+    this.credentialsInvalid = result.invalidCredentials
+    this.formError = result.message
   }
 
   togglePassword() {

@@ -1,384 +1,385 @@
-<div class="professor-shell">
-  <p-confirmDialog appendTo="body"></p-confirmDialog>
-  <app-header></app-header>
+<p-confirmDialog appendTo="body"></p-confirmDialog>
 
-  <main class="professor-page" id="conteudo" tabindex="-1">
-    <app-breadcrumbs [items]="breadcrumbs"></app-breadcrumbs>
+<h1 class="shell-title">Meus projetos</h1>
+@if (hasLoaded && !loadFailed) {
+  <p class="professor-support">{{ total }} {{ total === 1 ? 'projeto' : 'projetos' }} sob sua gestão</p>
+}
 
-    <header class="professor-hero">
-      <div>
-        <p class="professor-hero__eyebrow">Área de gestão</p>
-        <h1 class="professor-hero__title">Meus projetos</h1>
-        <p class="professor-hero__lead">
-          Consulte os dados institucionais e gerencie o conteúdo editorial dos
-          projetos autorizados.
-        </p>
-      </div>
-      <span class="professor-hero__total">{{ total }} projetos</span>
-    </header>
-
-    <form class="professor-search" role="search" (ngSubmit)="onSearch()">
+<section class="data-panel" aria-label="Meus projetos">
+  <div class="data-toolbar">
+    <form class="data-toolbar__search" role="search" (ngSubmit)="onSearch()">
       <input
+        pInputText
         type="text"
+        #searchInput
         name="search"
         [(ngModel)]="search"
-        placeholder="Buscar por título"
-        aria-label="Buscar meus projetos por título"
-        class="professor-input"
+        placeholder="Buscar por título, código, unidade ou área"
+        aria-label="Buscar meus projetos"
       />
-      <button type="submit" class="professor-btn">Buscar</button>
     </form>
+    <button type="button" class="portal-button portal-button--sm" (click)="onSearch()">Buscar</button>
+  </div>
 
-    @if (loading) {
-      <p class="professor-loading">Carregando projetos...</p>
-    } @else if (!projects.length) {
-      <p class="professor-loading">Nenhum projeto encontrado.</p>
-    } @else {
-      <section class="professor-grid">
-        @for (project of projects; track project.id) {
-          <article class="professor-card professor-card--compact">
-            <header class="professor-card__header">
-              <h2>{{ project.title }}</h2>
-              <span class="professor-badge">{{
-                project.institutional.status || "Sem situação"
-              }}</span>
-            </header>
-            <p class="professor-card__summary">
-              {{ getProjectSummary(project) }}
-            </p>
-            <p class="professor-card__desc">
-              {{ getProjectDescription(project) }}
-            </p>
-            <button
-              type="button"
-              class="professor-btn"
-              (click)="openManager(project.id)"
-            >
-              Gerenciar
-            </button>
-          </article>
-        }
-      </section>
+  @if (loading) {
+    <p class="data-state" role="status">Carregando projetos…</p>
+  } @else if (loadFailed) {
+    <div class="data-state" role="status">
+      <p class="data-state__title">Não foi possível carregar seus projetos</p>
+      <p>Verifique sua conexão e tente novamente.</p>
+      <div class="data-state__action">
+        <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="fetchProjects()">Tentar novamente</button>
+      </div>
+    </div>
+  } @else if (!projects.length && appliedSearch) {
+    <div class="data-state" role="status">
+      <p class="data-state__title">Nenhum projeto encontrado para “{{ appliedSearch }}”</p>
+      <p>Confira a grafia ou busque por outro termo.</p>
+      <div class="data-state__action">
+        <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="clearSearch()">Limpar busca</button>
+      </div>
+    </div>
+  } @else if (!projects.length) {
+    <div class="data-state" role="status">
+      <p class="data-state__title">Nenhum projeto sob sua gestão</p>
+      <p>Os projetos do SIE em que você atua como coordenação ou participante aparecem aqui após a sincronização.</p>
+    </div>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Título</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Publicado em</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (project of projects; track project.id) {
+            <tr>
+              <td class="professor-project-cell">
+                <strong>{{ project.title || 'Projeto sem título' }}</strong>
+                <small>{{ project.process_code || "Sem código" }}</small>
+              </td>
+              <td>{{ project.institutional.type || "Não informado" }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="'status-badge--' + statusTone(project.institutional.status)">{{ project.institutional.status || "Sem situação" }}</span>
+              </td>
+              <td>{{ project.published_at ? (project.published_at | date: "dd/MM/yyyy") : "—" }}</td>
+              <td>
+                <button type="button" class="text-action" [attr.aria-label]="'Editar ' + (project.title || 'Projeto sem título')" (click)="openManager(project.id)">Editar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
+    <div class="data-footer">
+      <span>Página {{ page }} de {{ totalPages }}</span>
       @if (totalPages > 1) {
-        <nav class="professor-pagination" aria-label="Paginação dos projetos">
-          <button
-            type="button"
-            class="professor-btn professor-btn--ghost"
-            [disabled]="page <= 1"
-            (click)="onPageChange(page - 1)"
-          >
-            Anterior
-          </button>
-          <span>Página {{ page }} de {{ totalPages }}</span>
-          <button
-            type="button"
-            class="professor-btn professor-btn--ghost"
-            [disabled]="page >= totalPages"
-            (click)="onPageChange(page + 1)"
-          >
-            Próxima
-          </button>
+        <nav class="data-footer__pager" aria-label="Paginação dos projetos">
+          <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="page <= 1" (click)="onPageChange(page - 1)">Anterior</button>
+          <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="page >= totalPages" (click)="onPageChange(page + 1)">Próxima</button>
         </nav>
       }
-    }
+    </div>
+  }
+</section>
 
-    <p-dialog
-      [visible]="managerVisible"
-      (visibleChange)="managerVisible = $event; !$event && closeManager()"
-      [modal]="true"
-      [draggable]="false"
-      [dismissableMask]="false"
-      transitionOptions="120ms ease-out"
-      ariaLabelledBy="project-manager-title"
-      [closable]="false"
-      [closeOnEscape]="true"
-      [blockScroll]="true"
-      [baseZIndex]="12000"
-      appendTo="body"
-      position="center"
-      styleClass="professor-manager"
-      [breakpoints]="{ '1024px': '96vw', '640px': '100vw' }"
-      [style]="{ width: '960px', maxWidth: '96vw' }"
-      [contentStyle]="{ 'max-height': 'calc(100vh - 8rem)', overflow: 'auto' }"
-    >
-      <ng-template pTemplate="header">
-        <div class="professor-manager__header">
-          <div>
-            <span class="professor-manager__eyebrow">Gerenciar projeto</span>
-            <h2 id="project-manager-title">{{ managerProject?.title || 'Carregando projeto…' }}</h2>
-            <p>Edite a divulgação, a capa e as oportunidades do projeto.</p>
-          </div>
-          <button type="button" class="professor-manager__close" (click)="closeManager()" aria-label="Fechar edição">
-            <i class="pi pi-times" aria-hidden="true"></i>
-          </button>
+  <p-dialog
+    [visible]="managerVisible"
+    [modal]="true"
+    [draggable]="false"
+    [dismissableMask]="false"
+    transitionOptions="120ms ease-out"
+    ariaLabelledBy="project-manager-title"
+    [closable]="false"
+    [blockScroll]="true"
+    [baseZIndex]="12000"
+    appendTo="body"
+    position="center"
+    styleClass="professor-manager"
+    [breakpoints]="{ '1024px': '96vw', '640px': '100vw' }"
+    [style]="{ width: '960px', maxWidth: '96vw' }"
+    [contentStyle]="{ 'max-height': 'calc(100vh - 8rem)', overflow: 'auto' }"
+  >
+    <ng-template pTemplate="header">
+      <div class="professor-manager__header">
+        <div>
+          <h2 id="project-manager-title">{{ managerProject?.title || 'Carregando projeto…' }}</h2>
+          <p>Edite a divulgação, a capa e as oportunidades do projeto.</p>
         </div>
-      </ng-template>
+        <button type="button" class="professor-manager__close" (click)="requestCloseManager()" aria-label="Fechar edição">
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </div>
+    </ng-template>
 
-      @if (loadingProject) {
-        <p class="professor-loading" role="status">Carregando detalhes do projeto...</p>
-      } @else {
-        @if (managerProject; as project) {
-          @if (edit) {
-            <nav class="professor-manager__nav" aria-label="Seções de edição">
-              @for (section of managerSections; track section.id) {
-                <button type="button" [class.is-active]="managerSection === section.id"
-                  [attr.aria-pressed]="managerSection === section.id" [attr.aria-controls]="'manager-' + section.id"
-                  (click)="managerSection = section.id">
-                  <i [class]="section.icon" aria-hidden="true"></i>{{ section.label }}
+    @if (loadingProject) {
+      <p class="professor-loading" role="status">Carregando detalhes do projeto...</p>
+    } @else {
+      @if (managerProject; as project) {
+        @if (edit) {
+          <nav class="professor-manager__nav" aria-label="Seções de edição">
+            @for (section of managerSections; track section.id) {
+              <button type="button" [class.is-active]="managerSection === section.id"
+                [attr.aria-pressed]="managerSection === section.id" [attr.aria-controls]="'manager-' + section.id"
+                (click)="managerSection = section.id">
+                <i [class]="section.icon" aria-hidden="true"></i>{{ section.label }}
+              </button>
+            }
+          </nav>
+          <div class="professor-manager__body">
+            <section id="manager-institutional" [hidden]="managerSection !== 'institutional'" class="professor-section professor-section--readonly">
+              <header class="professor-section__head">
+                <h3>Dados institucionais</h3>
+              </header>
+              <dl class="professor-details">
+                <div>
+                  <dt>Código do processo</dt>
+                  <dd>{{ project.process_code || "Não informado" }}</dd>
+                </div>
+                <div>
+                  <dt>Tipo</dt>
+                  <dd>{{ project.institutional.type || "Não informado" }}</dd>
+                </div>
+                <div>
+                  <dt>Situação</dt>
+                  <dd>
+                    {{ project.institutional.status || "Não informada" }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Período institucional</dt>
+                  <dd>
+                    {{ project.institutional.starts_at || "Não informado" }} —
+                    {{ project.institutional.ends_at || "Não informado" }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Centro</dt>
+                  <dd>
+                    {{
+                      project.institutional.center?.name || "Não informado"
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Unidade executora</dt>
+                  <dd>
+                    {{
+                      project.institutional.executing_unit?.name ||
+                        "Não informada"
+                    }}
+                  </dd>
+                </div>
+                <div class="professor-details__full">
+                  <dt>Resumo institucional</dt>
+                  <dd>
+                    {{ project.institutional.summary || "Não informado" }}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <section id="manager-content" [hidden]="managerSection !== 'content'" class="professor-section">
+              <header class="professor-section__head">
+                <h3>Conteúdo editorial</h3>
+                <button
+                  type="button"
+                  class="professor-btn"
+                  [disabled]="savingProject || loadingProject"
+                  (click)="saveProject()"
+                >
+                  {{ savingProject ? "Salvando..." : "Salvar conteúdo" }}
                 </button>
-              }
-            </nav>
-            <div class="professor-manager__body">
-              <section id="manager-institutional" [hidden]="managerSection !== 'institutional'" class="professor-section professor-section--readonly">
-                <header class="professor-section__head">
-                  <h3>Dados institucionais</h3>
-                </header>
-                <dl class="professor-details">
-                  <div>
-                    <dt>Código do processo</dt>
-                    <dd>{{ project.process_code || "Não informado" }}</dd>
-                  </div>
-                  <div>
-                    <dt>Tipo</dt>
-                    <dd>{{ project.institutional.type || "Não informado" }}</dd>
-                  </div>
-                  <div>
-                    <dt>Situação</dt>
-                    <dd>
-                      {{ project.institutional.status || "Não informada" }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Período institucional</dt>
-                    <dd>
-                      {{ project.institutional.starts_at || "Não informado" }} —
-                      {{ project.institutional.ends_at || "Não informado" }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Centro</dt>
-                    <dd>
-                      {{
-                        project.institutional.center?.name || "Não informado"
-                      }}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Unidade executora</dt>
-                    <dd>
-                      {{
-                        project.institutional.executing_unit?.name ||
-                          "Não informada"
-                      }}
-                    </dd>
-                  </div>
-                  <div class="professor-details__full">
-                    <dt>Resumo institucional</dt>
-                    <dd>
-                      {{ project.institutional.summary || "Não informado" }}
-                    </dd>
-                  </div>
-                </dl>
-              </section>
+              </header>
+              <p class="professor-section__intro">Apresente o projeto ao público. Cada seção tem seu próprio botão de salvar.</p>
+              <label for="project-short-description">Descrição curta <span>{{ edit.descricao_curta.length }}/400</span></label>
+              <textarea
+                id="project-short-description"
+                rows="2"
+                class="professor-input"
+                maxlength="400"
+                [(ngModel)]="edit.descricao_curta"
+              ></textarea>
+              <label for="project-description">Descrição de divulgação <span>{{ edit.descricao.length }}/10000</span></label>
+              <textarea
+                id="project-description"
+                rows="4"
+                class="professor-input"
+                maxlength="10000"
+                [(ngModel)]="edit.descricao"
+              ></textarea>
+              <small class="professor-helper"
+                >Apague todo o texto e salve para remover uma descrição
+                local.</small
+              >
+            </section>
 
-              <section id="manager-content" [hidden]="managerSection !== 'content'" class="professor-section">
-                <header class="professor-section__head">
-                  <h3>Conteúdo editorial</h3>
+            <section id="manager-cover" [hidden]="managerSection !== 'cover'" class="professor-section">
+              <header class="professor-section__head">
+                <h3>Capa editorial</h3>
+                <button
+                  type="button"
+                  class="professor-btn professor-btn--ghost"
+                  [disabled]="savingLogo"
+                  (click)="saveLogo()"
+                >
+                  {{ savingLogo ? "Salvando..." : "Salvar capa" }}
+                </button>
+              </header>
+              @if (edit.preview_url || edit.image_url) {
+                <figure class="professor-cover-preview">
+                  <img
+                    [src]="edit.preview_url || edit.image_url"
+                    [alt]="edit.alt_text || project.title"
+                  />
+                </figure>
+              }
+              <label for="project-cover">Arquivo da imagem</label>
+              <input
+                id="project-cover"
+                type="file"
+                class="professor-input"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                (change)="onLogoSelected($event)"
+              />
+              <small class="professor-helper"
+                >Formatos aceitos: JPG, PNG, WEBP ou GIF. Tamanho máximo:
+                5MB.</small
+              >
+              <label for="project-cover-alt">Texto alternativo</label>
+              <input
+                type="text"
+                class="professor-input"
+                id="project-cover-alt"
+                maxlength="255"
+                placeholder="Descreva a imagem para acessibilidade"
+                [(ngModel)]="edit.alt_text"
+              />
+            </section>
+
+            <section id="manager-opportunities" [hidden]="managerSection !== 'opportunities'" class="professor-section">
+              <header class="professor-section__head">
+                <h3>Oportunidades locais</h3>
+                <button
+                  type="button"
+                  class="professor-btn professor-btn--ghost"
+                  (click)="showNewOpportunityForm = !showNewOpportunityForm"
+                >
+                  {{
+                    showNewOpportunityForm
+                      ? "Cancelar nova oportunidade"
+                      : "Nova oportunidade"
+                  }}
+                </button>
+              </header>
+              <ul class="professor-list">
+                @if (!project.opportunities.length) {
+                  <li class="professor-list__empty">
+                    Nenhuma oportunidade cadastrada para este projeto.
+                  </li>
+                } @else {
+                  @for (
+                    opportunity of project.opportunities;
+                    track opportunity.id
+                  ) {
+                    <li>
+                      <div class="professor-opportunity__header">
+                        <div class="professor-opportunity__title">
+                          <strong>Oportunidade #{{ opportunity.id }}</strong
+                          ><small
+                            >{{ opportunity.courses.length }} curso(s)</small
+                          >
+                        </div>
+                        <button
+                          type="button"
+                          class="professor-icon-btn"
+                          aria-label="Remover oportunidade"
+                          [disabled]="
+                            deletingOpportunityId === opportunity.id
+                          "
+                          (click)="deleteOpportunity(opportunity.id)"
+                        >
+                          <i class="pi pi-trash" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                      <p>{{ opportunity.description }}</p>
+                      <details class="professor-opportunity-details">
+                        <summary>Cursos relacionados</summary>
+                        <small>{{
+                          getCourseNames(opportunity.courses)
+                        }}</small>
+                      </details>
+                    </li>
+                  }
+                }
+              </ul>
+
+              @if (showNewOpportunityForm) {
+                <div class="professor-opportunity-builder">
+                  <h4>Nova oportunidade</h4>
+                  <p>
+                    Descreva a oportunidade e selecione somente cursos
+                    vinculados a este projeto.
+                  </p>
+                  <label for="opportunity-description"
+                    >Descrição da oportunidade</label
+                  >
+                  <textarea
+                    id="opportunity-description"
+                    rows="3"
+                    class="professor-input"
+                    maxlength="1000"
+                    [(ngModel)]="newOpportunity.descricao"
+                  ></textarea>
+                  <label for="opportunity-courses">Cursos do projeto</label>
+                  <p-multiSelect
+                    inputId="opportunity-courses"
+                    styleClass="professor-courses-select"
+                    [options]="project.editorial.courses"
+                    [(ngModel)]="newOpportunity.curso_ids"
+                    optionLabel="name"
+                    optionValue="id"
+                    placeholder="Selecione os cursos"
+                    display="chip"
+                    [showClear]="true"
+                    [maxSelectedLabels]="1"
+                    selectedItemsLabel="{0} selecionados"
+                    appendTo="body"
+                    [filter]="true"
+                    emptyMessage="Este projeto não possui cursos vinculados"
+                    emptyFilterMessage="Nenhum curso corresponde"
+                  />
+                  @if (!project.editorial.courses.length) {
+                    <small class="professor-helper"
+                      >Não é possível criar oportunidades sem cursos
+                      vinculados ao projeto.</small
+                    >
+                  }
                   <button
                     type="button"
                     class="professor-btn"
-                    [disabled]="savingProject || loadingProject"
-                    (click)="saveProject()"
-                  >
-                    {{ savingProject ? "Salvando..." : "Salvar conteúdo" }}
-                  </button>
-                </header>
-                <p class="professor-section__intro">Apresente o projeto ao público. Cada seção tem seu próprio botão de salvar.</p>
-                <label for="project-short-description">Descrição curta <span>{{ edit.descricao_curta.length }}/400</span></label>
-                <textarea
-                  id="project-short-description"
-                  rows="2"
-                  class="professor-input"
-                  maxlength="400"
-                  [(ngModel)]="edit.descricao_curta"
-                ></textarea>
-                <label for="project-description">Descrição de divulgação <span>{{ edit.descricao.length }}/10000</span></label>
-                <textarea
-                  id="project-description"
-                  rows="4"
-                  class="professor-input"
-                  maxlength="10000"
-                  [(ngModel)]="edit.descricao"
-                ></textarea>
-                <small class="professor-helper"
-                  >Apague todo o texto e salve para remover uma descrição
-                  local.</small
-                >
-              </section>
-
-              <section id="manager-cover" [hidden]="managerSection !== 'cover'" class="professor-section">
-                <header class="professor-section__head">
-                  <h3>Capa editorial</h3>
-                  <button
-                    type="button"
-                    class="professor-btn professor-btn--ghost"
-                    [disabled]="savingLogo"
-                    (click)="saveLogo()"
-                  >
-                    {{ savingLogo ? "Salvando..." : "Salvar capa" }}
-                  </button>
-                </header>
-                @if (edit.preview_url || edit.image_url) {
-                  <figure class="professor-cover-preview">
-                    <img
-                      [src]="edit.preview_url || edit.image_url"
-                      [alt]="edit.alt_text || project.title"
-                    />
-                  </figure>
-                }
-                <label for="project-cover">Arquivo da imagem</label>
-                <input
-                  id="project-cover"
-                  type="file"
-                  class="professor-input"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  (change)="onLogoSelected($event)"
-                />
-                <small class="professor-helper"
-                  >Formatos aceitos: JPG, PNG, WEBP ou GIF. Tamanho máximo:
-                  5MB.</small
-                >
-                <label for="project-cover-alt">Texto alternativo</label>
-                <input
-                  type="text"
-                  class="professor-input"
-                  id="project-cover-alt"
-                  maxlength="255"
-                  placeholder="Descreva a imagem para acessibilidade"
-                  [(ngModel)]="edit.alt_text"
-                />
-              </section>
-
-              <section id="manager-opportunities" [hidden]="managerSection !== 'opportunities'" class="professor-section">
-                <header class="professor-section__head">
-                  <h3>Oportunidades locais</h3>
-                  <button
-                    type="button"
-                    class="professor-btn professor-btn--ghost"
-                    (click)="showNewOpportunityForm = !showNewOpportunityForm"
+                    [disabled]="
+                      creatingOpportunity || !project.editorial.courses.length
+                    "
+                    (click)="createOpportunity()"
                   >
                     {{
-                      showNewOpportunityForm
-                        ? "Cancelar nova oportunidade"
-                        : "Nova oportunidade"
+                      creatingOpportunity
+                        ? "Criando..."
+                        : "Criar oportunidade"
                     }}
                   </button>
-                </header>
-                <ul class="professor-list">
-                  @if (!project.opportunities.length) {
-                    <li class="professor-list__empty">
-                      Nenhuma oportunidade cadastrada para este projeto.
-                    </li>
-                  } @else {
-                    @for (
-                      opportunity of project.opportunities;
-                      track opportunity.id
-                    ) {
-                      <li>
-                        <div class="professor-opportunity__header">
-                          <div class="professor-opportunity__title">
-                            <strong>Oportunidade #{{ opportunity.id }}</strong
-                            ><small
-                              >{{ opportunity.courses.length }} curso(s)</small
-                            >
-                          </div>
-                          <button
-                            type="button"
-                            class="professor-icon-btn"
-                            aria-label="Remover oportunidade"
-                            [disabled]="
-                              deletingOpportunityId === opportunity.id
-                            "
-                            (click)="deleteOpportunity(opportunity.id)"
-                          >
-                            <i class="pi pi-trash" aria-hidden="true"></i>
-                          </button>
-                        </div>
-                        <p>{{ opportunity.description }}</p>
-                        <details class="professor-opportunity-details">
-                          <summary>Cursos relacionados</summary>
-                          <small>{{
-                            getCourseNames(opportunity.courses)
-                          }}</small>
-                        </details>
-                      </li>
-                    }
-                  }
-                </ul>
-
-                @if (showNewOpportunityForm) {
-                  <div class="professor-opportunity-builder">
-                    <h4>Nova oportunidade</h4>
-                    <p>
-                      Descreva a oportunidade e selecione somente cursos
-                      vinculados a este projeto.
-                    </p>
-                    <label for="opportunity-description"
-                      >Descrição da oportunidade</label
-                    >
-                    <textarea
-                      id="opportunity-description"
-                      rows="3"
-                      class="professor-input"
-                      maxlength="1000"
-                      [(ngModel)]="newOpportunity.descricao"
-                    ></textarea>
-                    <label for="opportunity-courses">Cursos do projeto</label>
-                    <p-multiSelect
-                      inputId="opportunity-courses"
-                      styleClass="professor-courses-select"
-                      [options]="project.editorial.courses"
-                      [(ngModel)]="newOpportunity.curso_ids"
-                      optionLabel="name"
-                      optionValue="id"
-                      placeholder="Selecione os cursos"
-                      display="chip"
-                      [showClear]="true"
-                      [maxSelectedLabels]="1"
-                      selectedItemsLabel="{0} selecionados"
-                      appendTo="body"
-                      [filter]="true"
-                      emptyMessage="Este projeto não possui cursos vinculados"
-                      emptyFilterMessage="Nenhum curso corresponde"
-                    />
-                    @if (!project.editorial.courses.length) {
-                      <small class="professor-helper"
-                        >Não é possível criar oportunidades sem cursos
-                        vinculados ao projeto.</small
-                      >
-                    }
-                    <button
-                      type="button"
-                      class="professor-btn"
-                      [disabled]="
-                        creatingOpportunity || !project.editorial.courses.length
-                      "
-                      (click)="createOpportunity()"
-                    >
-                      {{
-                        creatingOpportunity
-                          ? "Criando..."
-                          : "Criar oportunidade"
-                      }}
-                    </button>
-                  </div>
-                }
-              </section>
-            </div>
-          }
+                </div>
+              }
+            </section>
+          </div>
         }
       }
-    </p-dialog>
-  </main>
-</div>
+    }
+  </p-dialog>

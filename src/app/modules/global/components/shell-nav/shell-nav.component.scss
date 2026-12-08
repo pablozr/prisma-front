@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 18px 14px;
+  background: var(--nav-bg);
+  font-size: 14px;
+}
+.shell-nav__group {
+  margin: 18px 8px 6px;
+  color: #7f97b0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.shell-nav__group:first-child {
+  margin-top: 0;
+}
+.shell-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.shell-nav__link {
+  display: block;
+  padding: 7px 8px;
+  border-radius: 6px;
+  color: #c9d6e3;
+  text-decoration: none;
+}
+.shell-nav__link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.shell-nav__link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.shell-nav__link--active,
+.shell-nav__link--active:hover {
+  background: var(--unirio-blue);
+  box-shadow: inset 3px 0 0 var(--unirio-cyan);
+  color: #fff;
+}

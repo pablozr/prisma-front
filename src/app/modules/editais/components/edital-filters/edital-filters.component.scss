@@ -5,172 +5,172 @@
 .edital-filters {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 24px;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.edital-filters__search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.edital-filters__search-icon {
-  position: absolute;
-  left: 17px;
-  color: var(--outline);
-  pointer-events: none;
-}
-.edital-filters__input {
-  width: 100%;
-  padding: 14px 46px !important;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  background: var(--canvas);
-  color: var(--on-surface);
-  font-size: 0.9rem;
-}
-.edital-filters__clear {
-  position: absolute;
-  right: 8px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: var(--radius-md);
-  color: var(--on-surface-variant);
-  background: transparent;
+  gap: 12px;
+  margin-top: 16px;
 }
 .edital-filters__controls {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  gap: 14px;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-top: 3px solid var(--unirio-blue);
+  border-bottom: 1px solid var(--line);
+}
+.edital-filters__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.edital-filters__label {
+  margin-right: 8px;
+  color: var(--ink-3);
+  font-size: 13px;
 }
 .edital-filters__field {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
 }
-.edital-filters__label {
-  font-size: 0.75rem;
-  color: var(--on-surface-variant);
-  font-weight: 600;
-}
-:host ::ng-deep .p-multiselect {
-  width: 100%;
-  min-height: 44px;
-  border-color: var(--outline-variant);
-  background: var(--surface);
-  border-radius: var(--radius-md);
-}
-:host ::ng-deep .p-multiselect-label {
-  font-size: 0.8rem;
-  padding: 11px 12px;
-  color: var(--on-surface);
-}
-:host ::ng-deep .p-multiselect-label.p-placeholder {
-  color: var(--on-surface-variant);
-}
-.edital-filters__actions {
+.edital-filters__tail {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
+  margin-left: auto;
+}
+.edital-filters__count {
+  color: var(--ink-2);
+  font-size: 13px;
 }
 .edital-filters__sort {
-  display: flex;
-  padding: 4px;
-  border-radius: var(--radius-md);
+  padding: 6px 28px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+}
+:host ::ng-deep .p-multiselect {
+  width: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+:host ::ng-deep .p-multiselect:not(.p-disabled):hover {
   background: var(--surface-soft);
 }
-.edital-filters__sort button {
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--on-surface-variant);
-  padding: 8px 10px;
-  font-size: 0.73rem;
-  background: transparent;
-  min-height: 36px;
+:host ::ng-deep .p-multiselect-label {
+  padding: 6px 4px 6px 10px;
+  color: var(--ink-2);
+  font-size: 14px;
 }
-.edital-filters__sort-btn--active {
-  background: var(--surface) !important;
-  color: var(--primary-color) !important;
-  box-shadow: 0 2px 4px #132e5310;
-  font-weight: 600;
+:host ::ng-deep .p-multiselect-label.p-placeholder {
+  color: var(--ink-2);
 }
-.edital-filters__more {
+:host ::ng-deep .p-multiselect-dropdown {
+  width: 24px;
+  color: var(--ink-3);
+}
+:host ::ng-deep .p-multiselect-dropdown .p-icon,
+:host ::ng-deep .p-multiselect-clear-icon {
+  width: 12px;
+  height: 12px;
+}
+:host ::ng-deep .edital-filters__filter--active .p-multiselect {
+  background: var(--surface-blue);
+}
+:host ::ng-deep .edital-filters__filter--active .p-multiselect-label,
+:host ::ng-deep .edital-filters__filter--active .p-multiselect-dropdown {
+  color: var(--unirio-blue);
+}
+:host-context(.my-app-dark) {
+  .edital-filters__controls {
+    border-top-color: var(--primary-color);
+  }
+  ::ng-deep .edital-filters__filter--active .p-multiselect-label,
+  ::ng-deep .edital-filters__filter--active .p-multiselect-dropdown {
+    color: var(--primary-color);
+  }
+}
+.edital-filters__drawer-toggle {
   @include controls.action;
   @include controls.secondary;
+  width: 100%;
 }
-.edital-filters__more-panel {
-  max-width: 380px;
-  padding: 18px;
-  border-radius: var(--radius-md);
-  background: var(--surface-soft);
+.edital-filters__drawer-footer {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.edital-filters__drawer-clear {
+  @include controls.action;
+  @include controls.secondary;
+  flex: 1;
+}
+.edital-filters__drawer-apply {
+  @include controls.action;
+  flex: 2;
+}
+::ng-deep .edital-filters__drawer {
+  .p-drawer-content {
+    padding-bottom: 24px;
+  }
+  .edital-filters__controls {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    border: 0;
+  }
+  .edital-filters__group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .edital-filters__tail {
+    justify-content: space-between;
+    margin: 18px 0 0;
+  }
+  .p-multiselect {
+    width: 100%;
+    border: 1px solid var(--line);
+  }
 }
 .edital-filters__active {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 .edital-filters__active-chip {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   max-width: 100%;
-  border: 1px solid var(--outline-variant);
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 4px;
   background: var(--surface-blue);
   color: var(--primary-color);
-  border-radius: var(--radius-sm);
-  padding: 9px 12px;
-  font-size: 0.72rem;
+  font-size: 13px;
 }
-.edital-filters__active-chip span {
+.edital-filters__active-chip span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.edital-filters__footer {
-  padding-top: 16px;
-  border-top: 1px solid var(--outline-variant);
-}
-.edital-filters__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.edital-filters__count {
-  color: var(--on-surface-variant);
-  font-size: 0.76rem;
-}
-.edital-filters__count strong {
-  color: var(--on-surface);
-}
-.edital-filters__reset {
-  @include controls.action;
-  @include controls.secondary;
-}
-@media (max-width: 1050px) {
-  .edital-filters__controls {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .edital-filters__actions {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-  }
-}
 @media (max-width: 640px) {
   .edital-filters {
-    padding: 18px;
+    margin-top: 16px;
   }
-  .edital-filters__controls {
-    grid-template-columns: 1fr;
-  }
-  .edital-filters__input {
-    font-size: 0.8rem;
-  }
+}
+
+.edital-filters__notice {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
 }

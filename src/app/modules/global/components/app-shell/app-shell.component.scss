@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--surface-app);
+}
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: calc(100dvh - 64px);
+}
+.shell__nav {
+  background: var(--nav-bg);
+}
+.shell__main {
+  min-width: 0;
+  padding: 24px 32px;
+}
+.shell__main:focus {
+  outline: none;
+}
+.shell__menu-button {
+  display: none;
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell__nav {
+    display: none;
+  }
+  .shell__main {
+    padding: 16px;
+  }
+  .shell__menu-button {
+    display: inline-flex;
+  }
+}

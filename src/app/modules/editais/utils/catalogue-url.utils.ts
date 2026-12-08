@@ -1,11 +1,13 @@
 import { ParamMap, Params } from '@angular/router'
 import { IProjectFilters } from '../interfaces/IProject'
 
+export const CATALOGUE_PAGE_SIZES = [12, 24, 48]
+export const DEFAULT_CATALOGUE_PAGE_SIZE = 24
+
 export interface ICatalogueUrlState {
   filters: IProjectFilters
   page: number
   pageSize: number
-  projectId: number | null
 }
 
 function parseIds(values: string[]): number[] {
@@ -17,7 +19,7 @@ export function defaultCatalogueFilters(): IProjectFilters {
   return { search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' }
 }
 
-function parsePositiveInt(value: string | null): number | null {
+export function parsePositiveInt(value: string | null): number | null {
   if (value === null || !/^\d+$/.test(value)) return null
   const parsed = Number(value)
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null
@@ -35,8 +37,7 @@ export function parseCatalogueUrl(map: ParamMap, allowedPageSizes: number[], def
       sort: map.get('ordem') === 'az' ? 'alphabetical' : 'recent'
     },
     page: parsePositiveInt(map.get('pagina')) ?? 1,
-    pageSize: pageSize !== null && allowedPageSizes.includes(pageSize) ? pageSize : defaultPageSize,
-    projectId: parsePositiveInt(map.get('projeto'))
+    pageSize: pageSize !== null && allowedPageSizes.includes(pageSize) ? pageSize : defaultPageSize
   }
 }
 
@@ -51,7 +52,6 @@ export function toCatalogueQueryParams(state: ICatalogueUrlState, defaultPageSiz
     curso: ids(filters.courseIds),
     ordem: filters.sort === 'alphabetical' ? 'az' : null,
     pagina: state.page > 1 ? String(state.page) : null,
-    por_pagina: state.pageSize !== defaultPageSize ? String(state.pageSize) : null,
-    projeto: state.projectId !== null ? String(state.projectId) : null
+    por_pagina: state.pageSize !== defaultPageSize ? String(state.pageSize) : null
   }
 }

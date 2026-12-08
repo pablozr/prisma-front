@@ -1,59 +1,30 @@
 <app-header />
-<main class="home-page" id="conteudo" tabindex="-1">
-  <section class="home-intro" aria-labelledby="home-title">
-    <div class="home-intro__text">
-      <p class="section-label">Consulta pública</p>
-      <h1 id="home-title">Projetos acadêmicos</h1>
-      <p class="home-intro__description">
-        Consulte os projetos de ensino, pesquisa e extensão da UNIRIO.
-      </p>
-      <form class="home-search" role="search" (ngSubmit)="searchProjects()">
-        <label for="home-search">Buscar no catálogo</label>
-        <div class="home-search__field">
-          <i class="pi pi-search" aria-hidden="true"></i
-          ><input
-            id="home-search"
-            name="search"
-            type="search"
-            [(ngModel)]="search"
-            placeholder="Título, tema ou palavra-chave"
-          /><button type="submit">Buscar</button>
-        </div>
-      </form>
-      <a class="home-catalogue-link" routerLink="/catalogo"
-        >Catálogo completo <i class="pi pi-arrow-right" aria-hidden="true"></i
-      ></a>
-    </div>
-    <figure class="home-intro__image">
-      <img
-        src="assets/images/maxresdefault.jpg"
-        alt="Identidade institucional da UNIRIO sobre imagem de sua arquitetura"
-        width="1280"
-        height="720"
-        fetchpriority="high"
-        decoding="async"
+<main id="conteudo" tabindex="-1">
+  <section class="band" aria-labelledby="home-title">
+    <h1 id="home-title">Projetos acadêmicos da UNIRIO</h1>
+    <p class="band__lede">Pesquisa, ensino e extensão com dados vindos do SIE.</p>
+
+    <form class="band-search" role="search" (ngSubmit)="searchProjects()">
+      <label class="sr-only" for="home-search">Buscar no catálogo</label>
+      <input
+        id="home-search"
+        name="search"
+        type="search"
+        autocomplete="off"
+        [(ngModel)]="search"
+        placeholder="Busque por título, tema, unidade ou coordenação"
       />
-      <figcaption>Universidade Federal do Estado do Rio de Janeiro</figcaption>
-    </figure>
+      <button type="submit" class="band-search__submit">Buscar</button>
+    </form>
   </section>
 
   <div class="home-content">
     <section
-      class="home-publications"
+      class="home-recent"
       aria-labelledby="recent-title"
       [attr.aria-busy]="loading"
     >
-      <header class="section-heading">
-        <div>
-          <h2 id="recent-title">Projetos publicados</h2>
-        </div>
-        <a routerLink="/catalogo"
-          >Ver todos <i class="pi pi-arrow-right" aria-hidden="true"></i
-        ></a>
-      </header>
-      <p class="section-description">
-        Publicações mais recentes disponíveis para consulta.
-      </p>
+      <h2 id="recent-title" class="section-title">Publicados recentemente</h2>
       @if (loading) {
         <div role="status" aria-label="Carregando projetos">
           @for (item of [1, 2, 3]; track item) {
@@ -65,159 +36,43 @@
         </div>
       } @else if (loadFailed) {
         <div class="home-notice" role="status">
-          <i class="pi pi-info-circle" aria-hidden="true"></i>
-          <div>
-            <h3>Consulta temporariamente indisponível</h3>
-            <p>
-              Não foi possível obter os projetos. Tente novamente em instantes.
-            </p>
-            <button type="button" (click)="loadProjects()">
-              Tentar novamente
-            </button>
-          </div>
+          <h3>Consulta temporariamente indisponível</h3>
+          <p>Não foi possível obter os projetos. Tente novamente em instantes.</p>
+          <button type="button" class="text-action" (click)="loadProjects()">
+            Tentar novamente
+          </button>
         </div>
       } @else if (!projects.length) {
         <div class="home-notice">
-          <i class="pi pi-file" aria-hidden="true"></i>
-          <div>
-            <h3>Nenhum projeto publicado no momento</h3>
-            <p>
-              As publicações aparecerão nesta seção quando estiverem disponíveis
-              no catálogo.
-            </p>
-          </div>
+          <h3>Nenhum projeto publicado no momento</h3>
+          <p>As publicações aparecerão aqui quando estiverem no catálogo.</p>
         </div>
       } @else {
-        <ul class="publication-list">
+        <ol class="project-list">
           @for (project of projects; track project.id) {
             <li>
-              <div class="publication-list__meta">
-                <span>{{
-                  project.institutional.type || "Projeto institucional"
-                }}</span>
-                @if (project.published_at) {
-                  <time>{{ project.published_at | date: "dd/MM/yyyy" }}</time>
-                }
-              </div>
-              <h3>
-                {{ project.title }}
-              </h3>
-              <p>
-                {{
-                  project.editorial.short_description ||
-                    project.institutional.summary ||
-                    "Consulte os dados disponíveis nos detalhes do projeto."
-                }}
-              </p>
-              @if (
-                project.institutional.executing_unit ||
-                project.institutional.center
-              ) {
-                <span class="publication-list__unit">{{
-                  project.institutional.executing_unit?.name ||
-                    project.institutional.center?.name
-                }}</span>
-              }
-              <div>
-                <button type="button" class="publication-list__action" (click)="openProject(project)" [attr.aria-label]="'Ver projeto ' + project.title">
-                  Ver projeto <i class="pi pi-arrow-right" aria-hidden="true"></i>
-                </button>
-              </div>
+              <app-project-row [project]="project" catalogueUrl="/catalogo" />
             </li>
           }
-        </ul>
-        <p class="home-total">
-          {{ total }}
-          {{ total === 1 ? "projeto disponível" : "projetos disponíveis" }} no
-          catálogo público.
-        </p>
+        </ol>
+        <a class="text-action" routerLink="/catalogo">Ver todos os projetos</a>
       }
-      <section class="home-about" aria-labelledby="about-title">
-        <h2 id="about-title">Sobre o PRISMA</h2>
-        <p>
-          A Plataforma de Referência e Integração de Saberes e Mediação
-          Acadêmica reúne informações institucionais e conteúdo de divulgação
-          dos projetos da UNIRIO.
-        </p>
-        <p>
-          O catálogo é público. Descrições, imagens e oportunidades são
-          disponibilizadas conforme o conteúdo informado em cada projeto.
-        </p>
-        <a
-          href="https://www.unirio.br/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Portal da Universidade
-          <i class="pi pi-arrow-up-right" aria-hidden="true"></i
-          ><span class="sr-only"> (abre em nova aba)</span></a
-        >
-      </section>
     </section>
 
-    <aside class="home-directory" aria-label="Serviços e orientações">
-      <section>
-        <h2>Acesso ao portal</h2>
-        <nav aria-label="Acessos da página inicial">
-          <a routerLink="/catalogo"
-            ><span
-              >Catálogo de projetos<small
-                >Consulta pública, sem necessidade de login</small
-              ></span
-            ><i class="pi pi-chevron-right" aria-hidden="true"></i
-          ></a>
-          @if (canManage) {
-            <a routerLink="/my-projects"
-              ><span
-                >Meus projetos<small
-                  >Descrições, imagens e oportunidades</small
-                ></span
-              ><i class="pi pi-chevron-right" aria-hidden="true"></i
-            ></a>
-          }
-          @if (isAdmin) {
-            <a routerLink="/admin"
-              ><span
-                >Administração<small
-                  >Usuários, publicações e sincronizações</small
-                ></span
-              ><i class="pi pi-chevron-right" aria-hidden="true"></i
-            ></a>
-          }
-          @if (!isAuthenticated) {
-            <a routerLink="/signin"
-              ><span
-                >Acesso institucional<small
-                  >Comunidade acadêmica e administração</small
-                ></span
-              ><i class="pi pi-chevron-right" aria-hidden="true"></i
-            ></a>
-          }
-        </nav>
-      </section>
-      <section id="como-funciona">
-        <h2>Informações dos projetos</h2>
-        <dl>
-          <div>
-            <dt>Áreas e cursos</dt>
-            <dd>Refine a consulta pelos filtros do catálogo.</dd>
-          </div>
-          <div>
-            <dt>Período e responsáveis</dt>
-            <dd>Consulte as datas e os contatos institucionais disponíveis.</dd>
-          </div>
-          <div>
-            <dt>Oportunidades</dt>
-            <dd>
-              Veja as informações cadastradas pelos responsáveis de cada
-              projeto.
-            </dd>
-          </div>
-        </dl>
-      </section>
-      <p class="home-directory__note">
-        <i class="pi pi-info-circle" aria-hidden="true"></i>Para dúvidas sobre
-        participação, utilize o contato publicado nos detalhes do projeto.
-      </p>
+    <aside class="home-links" aria-label="Acessos">
+      <h2 class="section-title">Acessos</h2>
+      <nav aria-label="Acessos da página inicial">
+        <a class="text-action" routerLink="/catalogo">Catálogo de projetos</a>
+        @if (canManage) {
+          <a class="text-action" routerLink="/my-projects">Meus projetos</a>
+        }
+        @if (isAdmin) {
+          <a class="text-action" routerLink="/admin">Administração</a>
+        }
+        @if (!isAuthenticated) {
+          <a class="text-action" routerLink="/signin">Entrar</a>
+        }
+      </nav>
     </aside>
   </div>
 </main>

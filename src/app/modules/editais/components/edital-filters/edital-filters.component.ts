@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core'
-import { CommonModule } from '@angular/common'
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, ViewChildren, HostListener } from '@angular/core'
+import { CommonModule, NgTemplateOutlet } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { InputTextModule } from 'primeng/inputtext'
-import { MultiSelectModule } from 'primeng/multiselect'
+import { DrawerModule } from 'primeng/drawer'
+import { MultiSelect, MultiSelectModule } from 'primeng/multiselect'
 import {
   ICourse,
   IOrganizationalUnit,
@@ -13,6 +13,8 @@ import {
 } from '../../interfaces/IProject'
 import { buildUnitLabels } from '../../utils/unit-label.utils'
 
+const MOBILE_QUERY = '(max-width: 640px)'
+
 interface IOption<T = string | number> {
   label: string
   value: T
@@ -22,7 +24,6 @@ interface IOption<T = string | number> {
 type IArrayFilterKey = 'areaIds' | 'centerIds' | 'academicUnitIds' | 'courseIds'
 
 type IFilterChipType =
-  | 'search'
   | 'area'
   | 'center'
   | 'academicUnit'
@@ -41,24 +42,35 @@ interface IActiveFilterChip {
   imports: [
     CommonModule,
     FormsModule,
-    InputTextModule,
-    MultiSelectModule
+    NgTemplateOutlet,
+    MultiSelectModule,
+    DrawerModule
   ],
   templateUrl: './edital-filters.component.html',
   styleUrl: './edital-filters.component.scss'
 })
-export class EditalFiltersComponent implements OnChanges {
+export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) filters!: IProjectFilters
   @Input({ required: true }) areas: IProjectArea[] = []
   @Input({ required: true }) courses: ICourse[] = []
   @Input({ required: true }) units: IOrganizationalUnit[] = []
   @Input() resultCount: number | null = 0
   @Input() facets: IProjectFacets | null = null
+  @Input() optionsUnavailable = false
 
   @Output() filtersChange = new EventEmitter<IProjectFilters>()
   @Output() reset = new EventEmitter<void>()
+  @Output() retryOptions = new EventEmitter<void>()
 
-  showMoreFilters = false
+  filtersDrawerOpen = false
+  @ViewChildren(MultiSelect) private selects?: QueryList<MultiSelect>
+  isMobile = false
+
+  private mql?: MediaQueryList
+  private onMediaChange = (event: MediaQueryListEvent) => {
+    this.isMobile = event.matches
+    if (!event.matches) this.filtersDrawerOpen = false
+  }
 
   areaOptions: IOption<number>[] = []
   courseOptions: IOption<number>[] = []
@@ -66,6 +78,16 @@ export class EditalFiltersComponent implements OnChanges {
   academicUnitOptions: IOption<number>[] = []
 
   private unitLabels = new Map<number, string>()
+
+  ngOnInit() {
+    this.mql = window.matchMedia(MOBILE_QUERY)
+    this.isMobile = this.mql.matches
+    this.mql.addEventListener('change', this.onMediaChange)
+  }
+
+  ngOnDestroy() {
+    this.mql?.removeEventListener('change', this.onMediaChange)
+  }
 
   ngOnChanges() {
     this.unitLabels = buildUnitLabels(this.units)
@@ -83,33 +105,22 @@ export class EditalFiltersComponent implements OnChanges {
     this.updateAcademicUnitOptions()
   }
 
-  get coursePlaceholder(): string {
-    return 'Todos os cursos'
+  get activeCount(): number {
+    return (this.filters.search?.trim() ? 1 : 0) + this.selectFilterCount
   }
 
-  get activeCount(): number {
-    const { areaIds, courseIds, centerIds, academicUnitIds } = this.filters
+  get selectFilterCount(): number {
+    const { areaIds, centerIds, academicUnitIds, courseIds } = this.filters
     return (
-      (this.filters.search?.trim() ? 1 : 0) +
       (areaIds?.length ?? 0) +
-      (courseIds?.length ?? 0) +
       (centerIds?.length ?? 0) +
-      (academicUnitIds?.length ?? 0)
+      (academicUnitIds?.length ?? 0) +
+      (courseIds?.length ?? 0)
     )
   }
 
   get activeFilters(): IActiveFilterChip[] {
     const chips: IActiveFilterChip[] = []
-    const search = this.filters.search.trim()
-
-    if (search) {
-      chips.push({
-        key: 'search',
-        label: `Busca: ${search}`,
-        type: 'search'
-      })
-    }
-
     this.addArrayFilterChips(chips, 'area', 'Área', this.filters.areaIds, this.areaOptions)
     this.addArrayFilterChips(chips, 'center', 'Centro', this.filters.centerIds, this.centerOptions)
     this.addArrayFilterChips(
@@ -152,6 +163,49 @@ export class EditalFiltersComponent implements OnChanges {
     this.filtersChange.emit({ ...this.filters })
   }
 
+  clearSelectFilters() {
+    this.filters.areaIds = []
+    this.filters.centerIds = []
+    this.filters.academicUnitIds = []
+    this.filters.courseIds = []
+    this.onChange()
+  }
+
+  closeFiltersDrawer() {
+    this.filtersDrawerOpen = false
+  }
+
+  // O Escape da gaveta é nosso: primeiro fecha o painel de select aberto. Se a gaveta fechasse junto,
+  // o select seria destruído e o painel (no body, ainda animando) ficaria órfão na tela.
+  @HostListener('document:keydown.escape')
+  onDrawerEscape() {
+    if (!this.filtersDrawerOpen) return
+    const open = this.selects?.filter(select => !!select.overlayViewChild?.modalVisible) ?? []
+    if (open.length) {
+      open.forEach(select => select.overlayVisible && select.hide())
+      return
+    }
+    this.closeFiltersDrawer()
+  }
+
+  selectionSummary(count: number, singular: string, plural: string): string {
+    if (count === 0) return ''
+    return `${count} ${count === 1 ? singular : plural}`
+  }
+
+  // Se o PrimeNG abriu o painel para cima por falta de espaço, rola a página e realinha para baixo.
+  // Usa overlayViewChild/overlayEl, internals do PrimeNG 19.2: revisar ao atualizar o PrimeNG.
+  keepPanelBelow(select: MultiSelect) {
+    if (this.isMobile) return
+    const overlay = select.overlayViewChild?.overlayEl as HTMLElement | undefined
+    const target = (select.el.nativeElement as HTMLElement).getBoundingClientRect()
+    if (!overlay || overlay.getBoundingClientRect().top >= target.top) return
+    const missing = target.bottom + overlay.offsetHeight + 12 - window.innerHeight
+    if (missing <= 0) return
+    window.scrollBy({ top: missing, behavior: 'instant' })
+    select.overlayViewChild?.alignOverlay()
+  }
+
   setSort(sort: IProjectFilters['sort']) {
     if (this.filters.sort === sort) return
     this.filters.sort = sort
@@ -179,9 +233,6 @@ export class EditalFiltersComponent implements OnChanges {
     const value = Number(chip.value)
 
     switch (chip.type) {
-      case 'search':
-        this.filters.search = ''
-        break
       case 'area':
         this.filters.areaIds = (this.filters.areaIds ?? []).filter(id => id !== value)
         break

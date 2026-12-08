@@ -1,0 +1,40 @@
+<article class="project-row" [class.project-row--side]="hasSide">
+  <div class="project-row__body">
+    <h2 class="project-row__title">
+      <a [routerLink]="['/catalogo', project.id]" [state]="{ catalogueUrl }">{{ title }}</a>
+    </h2>
+    <p class="project-row__meta">
+      @if (project.institutional.type) {
+        <span class="project-row__type">{{ project.institutional.type }}</span>
+      }
+      @if (years) {
+        <span class="project-row__years">{{ years }}</span>
+      }
+      <span class="project-row__unit">{{ unit }}</span>
+      @if (coordinator) {
+        <span class="project-row__coordinator">{{ coordinator }}</span>
+      }
+    </p>
+    @if (description) {
+      <p class="project-row__desc">{{ description }}</p>
+    }
+  </div>
+
+  @if (hasSide) {
+    <div class="project-row__side">
+      @if (opportunityCount > 0) {
+        <p class="project-row__open"><span class="project-row__dot" aria-hidden="true"></span>Inscrições abertas</p>
+        <p class="project-row__sub">{{ opportunityCount }} {{ opportunityCount === 1 ? 'oportunidade' : 'oportunidades' }}</p>
+      } @else if (cover) {
+        <img
+          class="project-row__thumb"
+          [src]="cover.image_url"
+          [alt]="cover.alt_text || ''"
+          width="112"
+          height="70"
+          loading="lazy"
+        />
+      }
+    </div>
+  }
+</article>

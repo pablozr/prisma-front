@@ -1,0 +1,18 @@
+@for (group of groups; track group.label) {
+  <h2 class="shell-nav__group">{{ group.label }}</h2>
+  <ul class="shell-nav__list">
+    @for (link of group.links; track link.label) {
+      <li>
+        <a
+          class="shell-nav__link"
+          [routerLink]="link.path"
+          [queryParams]="queryParams(link)"
+          [class.shell-nav__link--active]="isActive(link)"
+          [attr.aria-current]="isActive(link) ? 'page' : null"
+          (click)="navigate.emit()"
+          >{{ link.label }}</a
+        >
+      </li>
+    }
+  </ul>
+}

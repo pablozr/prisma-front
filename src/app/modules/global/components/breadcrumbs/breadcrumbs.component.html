@@ -1,5 +1,8 @@
 @if (items.length > 0) {
-  <nav class="prisma-breadcrumbs" [attr.aria-label]="ariaLabel">
+  <nav
+    class="prisma-breadcrumbs"
+    [class.breadcrumbs--inverse]="inverse"
+    [attr.aria-label]="ariaLabel">
     <ol class="prisma-breadcrumbs__list" role="list">
       @for (item of items; track item.label; let last = $last) {
         <li
@@ -34,10 +37,7 @@
           }
 
           @if (!last) {
-            <i
-              class="pi pi-angle-right prisma-breadcrumbs__sep"
-              aria-hidden="true"
-            ></i>
+            <span class="prisma-breadcrumbs__sep" aria-hidden="true">›</span>
           }
         </li>
       }

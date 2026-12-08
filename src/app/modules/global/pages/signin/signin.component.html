@@ -28,8 +28,7 @@
       <div class="auth-split__inner">
         <span class="auth-mobile-brand">PRISMA <span>UNIRIO</span></span>
         <header class="auth-panel-header">
-          <span class="eyebrow">Acesso institucional</span>
-          <h1>Entrar no PRISMA</h1>
+          <h1>Acesso institucional ao PRISMA</h1>
           <p>Selecione a forma de acesso correspondente ao seu perfil.</p>
         </header>
         <div class="auth-tabs" role="tablist" aria-label="Tipo de acesso">
@@ -78,11 +77,17 @@
               Alunos, docentes e técnicos devem utilizar a conta institucional
               reconhecida pelo SIE.
             </p>
+            @if (googleError) {
+              <div id="google-error" class="auth-form-error" role="alert">
+                <strong>{{ googleError.title }}</strong> {{ googleError.message }}
+              </div>
+            }
             <button
               type="button"
               class="google-login-button"
               (click)="loginWithGoogle()"
               [disabled]="googleLoginLoading"
+              [attr.aria-describedby]="googleError ? 'google-error' : null"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -136,7 +141,8 @@
                   type="email"
                   autocomplete="username"
                   placeholder="seu.email&#64;unirio.br"
-                  [attr.aria-invalid]="isInvalid"
+                  [attr.aria-invalid]="fieldInvalid('email')"
+                  [attr.aria-describedby]="formError ? 'signin-error' : null"
                 />
               </div>
               <div class="auth-field">
@@ -150,7 +156,8 @@
                     [type]="visiblePassword ? 'text' : 'password'"
                     autocomplete="current-password"
                     placeholder="Sua senha"
-                    [attr.aria-invalid]="isInvalid"
+                    [attr.aria-invalid]="fieldInvalid('password')"
+                    [attr.aria-describedby]="formError ? 'signin-error' : null"
                   /><button
                     type="button"
                     class="auth-eye"
@@ -168,6 +175,12 @@
                   </button>
                 </div>
               </div>
+              @if (formError) {
+                <p id="signin-error" class="auth-form-error" role="alert">
+                  <i class="pi pi-exclamation-circle" aria-hidden="true"></i
+                  >{{ formError }}
+                </p>
+              }
               <button type="submit" class="portal-button">
                 Entrar <i class="pi pi-arrow-right" aria-hidden="true"></i>
               </button>

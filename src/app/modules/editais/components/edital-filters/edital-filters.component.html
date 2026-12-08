@@ -1,214 +1,222 @@
-<section class="edital-filters" aria-label="Filtros e busca">
-  <div class="edital-filters__search">
-    <i class="pi pi-search edital-filters__search-icon" aria-hidden="true"></i>
-    <input
-      type="search"
-      pInputText
-      class="edital-filters__input"
-      placeholder="Busque por tema, projeto, unidade ou palavra-chave"
-      [(ngModel)]="filters.search"
-      (ngModelChange)="onChange()"
-      [attr.aria-label]="'Buscar projetos'"
-    />
-    @if (filters.search.trim()) {
-      <button
-        type="button"
-        class="edital-filters__clear"
-        (click)="filters.search = ''; onChange()"
-        aria-label="Limpar busca"
-      >
-        <i class="pi pi-times" aria-hidden="true"></i>
-      </button>
-    }
-  </div>
+<section class="edital-filters" aria-label="Filtros">
+  <ng-template #filterFields>
+    <div class="edital-filters__controls">
+      <div class="edital-filters__group">
+        <span class="edital-filters__label">Filtrar por</span>
 
-  <div class="edital-filters__controls">
-    <label class="edital-filters__field">
-      <span class="edital-filters__label">Área</span>
-      <p-multiSelect
-        styleClass="edital-filters__select"
-        ariaLabel="Filtrar por área"
-        [options]="areaOptions"
-        [(ngModel)]="filters.areaIds"
-        (onChange)="onChange()"
-        (onClear)="onMultiSelectClear('areaIds')"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="Todas as áreas"
-        display="chip"
-        [showClear]="true"
-        [maxSelectedLabels]="1"
-        selectedItemsLabel="{0} selecionadas"
-        appendTo="body"
-        [showToggleAll]="true"
-        [filter]="true"
-        emptyMessage="Nenhuma área encontrada"
-        emptyFilterMessage="Nenhuma área corresponde"
-      />
-    </label>
-
-    <label class="edital-filters__field">
-      <span class="edital-filters__label">Centro</span>
-      <p-multiSelect
-        styleClass="edital-filters__select"
-        ariaLabel="Filtrar por centro"
-        [options]="centerOptions"
-        [(ngModel)]="filters.centerIds"
-        (onChange)="onCenterChange()"
-        (onClear)="onMultiSelectClear('centerIds')"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="Todos os centros"
-        display="chip"
-        [showClear]="true"
-        [maxSelectedLabels]="1"
-        selectedItemsLabel="{0} selecionados"
-        appendTo="body"
-        [filter]="true"
-        emptyMessage="Nenhum centro encontrado"
-        emptyFilterMessage="Nenhum centro corresponde"
-      />
-    </label>
-
-    @if (courseOptions.length) {
-      <label class="edital-filters__field">
-        <span class="edital-filters__label">Cursos</span>
-        <p-multiSelect
-          styleClass="edital-filters__select"
-          ariaLabel="Filtrar por cursos"
-          [options]="courseOptions"
-          [(ngModel)]="filters.courseIds"
-          (onChange)="onChange()"
-          (onClear)="onMultiSelectClear('courseIds')"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="coursePlaceholder"
-          display="chip"
-          [showClear]="true"
-          [maxSelectedLabels]="1"
-          selectedItemsLabel="{0} selecionados"
-          appendTo="body"
-          [filter]="true"
-          emptyMessage="Nenhum curso encontrado"
-          emptyFilterMessage="Nenhum curso corresponde"
-        />
-      </label>
-    }
-
-    <div class="edital-filters__actions">
-      <div class="edital-filters__sort" aria-label="Ordenar projetos">
-        <button
-          type="button"
-          [class.edital-filters__sort-btn--active]="filters.sort === 'recent'"
-          [attr.aria-pressed]="filters.sort === 'recent'"
-          (click)="setSort('recent')"
+        <div
+          class="edital-filters__field"
+          [class.edital-filters__filter--active]="filters.areaIds.length > 0"
         >
-          Recentes
-        </button>
-        <button
-          type="button"
-          [class.edital-filters__sort-btn--active]="
-            filters.sort === 'alphabetical'
-          "
-          [attr.aria-pressed]="filters.sort === 'alphabetical'"
-          (click)="setSort('alphabetical')"
+          <p-multiSelect
+            #areaSelect
+            styleClass="edital-filters__select"
+            ariaLabel="Filtrar por área"
+            [options]="areaOptions"
+            [(ngModel)]="filters.areaIds"
+            (onChange)="onChange()"
+            (onClear)="onMultiSelectClear('areaIds')"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Área"
+            [showClear]="true"
+            appendTo="body"
+            scrollHeight="240px"
+            (onPanelShow)="keepPanelBelow(areaSelect)"
+            [showToggleAll]="true"
+            [filter]="true"
+            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhuma área encontrada'"
+            emptyFilterMessage="Nenhuma área corresponde"
+          >
+            <ng-template pTemplate="selecteditems" let-items>{{
+              selectionSummary(items?.length ?? 0, 'área selecionada', 'áreas selecionadas')
+            }}</ng-template>
+          </p-multiSelect>
+        </div>
+
+        <div
+          class="edital-filters__field"
+          [class.edital-filters__filter--active]="filters.centerIds.length > 0"
         >
-          A-Z
-        </button>
+          <p-multiSelect
+            #centerSelect
+            styleClass="edital-filters__select"
+            ariaLabel="Filtrar por centro"
+            [options]="centerOptions"
+            [(ngModel)]="filters.centerIds"
+            (onChange)="onCenterChange()"
+            (onClear)="onMultiSelectClear('centerIds')"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Centro"
+            [showClear]="true"
+            appendTo="body"
+            scrollHeight="240px"
+            (onPanelShow)="keepPanelBelow(centerSelect)"
+            [filter]="true"
+            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhum centro encontrado'"
+            emptyFilterMessage="Nenhum centro corresponde"
+          >
+            <ng-template pTemplate="selecteditems" let-items>{{
+              selectionSummary(items?.length ?? 0, 'centro selecionado', 'centros selecionados')
+            }}</ng-template>
+          </p-multiSelect>
+        </div>
+
+        <div
+          class="edital-filters__field"
+          [class.edital-filters__filter--active]="filters.academicUnitIds.length > 0"
+        >
+          <p-multiSelect
+            #unitSelect
+            styleClass="edital-filters__select"
+            ariaLabel="Filtrar por unidade executora"
+            [options]="academicUnitOptions"
+            [(ngModel)]="filters.academicUnitIds"
+            (onChange)="onChange()"
+            (onClear)="onMultiSelectClear('academicUnitIds')"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Unidade"
+            [showClear]="true"
+            appendTo="body"
+            scrollHeight="240px"
+            (onPanelShow)="keepPanelBelow(unitSelect)"
+            [filter]="true"
+            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhuma unidade encontrada'"
+            emptyFilterMessage="Nenhuma unidade corresponde"
+          >
+            <ng-template pTemplate="selecteditems" let-items>{{
+              selectionSummary(items?.length ?? 0, 'unidade selecionada', 'unidades selecionadas')
+            }}</ng-template>
+          </p-multiSelect>
+        </div>
+
+        @if (courseOptions.length) {
+          <div
+            class="edital-filters__field"
+            [class.edital-filters__filter--active]="filters.courseIds.length > 0"
+          >
+            <p-multiSelect
+              #courseSelect
+              styleClass="edital-filters__select"
+              ariaLabel="Filtrar por curso"
+              [options]="courseOptions"
+              [(ngModel)]="filters.courseIds"
+              (onChange)="onChange()"
+              (onClear)="onMultiSelectClear('courseIds')"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Curso"
+              [showClear]="true"
+              appendTo="body"
+              scrollHeight="240px"
+              (onPanelShow)="keepPanelBelow(courseSelect)"
+              [filter]="true"
+              [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhum curso encontrado'"
+              emptyFilterMessage="Nenhum curso corresponde"
+            >
+              <ng-template pTemplate="selecteditems" let-items>{{
+                selectionSummary(items?.length ?? 0, 'curso selecionado', 'cursos selecionados')
+              }}</ng-template>
+            </p-multiSelect>
+          </div>
+        }
       </div>
-      <button
-        type="button"
-        class="edital-filters__more"
-        [attr.aria-expanded]="showMoreFilters"
-        (click)="showMoreFilters = !showMoreFilters"
-      >
-        <i
-          class="pi"
-          [class.pi-sliders-h]="!showMoreFilters"
-          [class.pi-angle-up]="showMoreFilters"
-          aria-hidden="true"
-        ></i
-        >{{ showMoreFilters ? "Menos filtros" : "Mais filtros" }}
-      </button>
-    </div>
-  </div>
 
-  @if (showMoreFilters) {
-    <div class="edital-filters__more-panel">
-      <label class="edital-filters__field">
-        <span class="edital-filters__label">Unidade executora</span>
-        <p-multiSelect
-          styleClass="edital-filters__select"
-          ariaLabel="Filtrar por unidade executora"
-          [options]="academicUnitOptions"
-          [(ngModel)]="filters.academicUnitIds"
-          (onChange)="onChange()"
-          (onClear)="onMultiSelectClear('academicUnitIds')"
-          optionLabel="label"
-          optionValue="value"
-          placeholder="Todas as unidades"
-          display="chip"
-          [showClear]="true"
-          [maxSelectedLabels]="1"
-          selectedItemsLabel="{0} selecionadas"
-          appendTo="body"
-          [filter]="true"
-          emptyMessage="Nenhuma unidade encontrada"
-          emptyFilterMessage="Nenhuma unidade corresponde"
-        />
-      </label>
+      <div class="edital-filters__tail">
+        <span class="edital-filters__count" aria-live="polite">{{
+          resultCount === null
+            ? "—"
+            : resultCount + (resultCount === 1 ? " resultado" : " resultados")
+        }}</span>
+        <label class="sr-only" for="catalogue-sort">Ordenar</label>
+        <select
+          id="catalogue-sort"
+          class="edital-filters__sort"
+          [ngModel]="filters.sort"
+          (ngModelChange)="setSort($event)"
+        >
+          <option value="recent">Mais recentes</option>
+          <option value="alphabetical">A–Z</option>
+        </select>
+      </div>
     </div>
+  </ng-template>
+
+  @if (!isMobile) {
+    <ng-container *ngTemplateOutlet="filterFields" />
+  } @else {
+    <button
+      type="button"
+      class="edital-filters__drawer-toggle"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'Abrir filtros' + (selectFilterCount ? ', ' + selectFilterCount + ' ativos' : '')"
+      (click)="filtersDrawerOpen = true"
+    >
+      <i class="pi pi-sliders-h" aria-hidden="true"></i
+      >{{ selectFilterCount === 0 ? "Filtros" : "Filtros (" + selectFilterCount + ")" }}
+    </button>
+    <p-drawer
+      [(visible)]="filtersDrawerOpen"
+      [closeOnEscape]="false"
+      position="bottom"
+      header="Filtros"
+      [modal]="true"
+      [blockScroll]="true"
+      styleClass="edital-filters__drawer"
+      [style]="{ height: 'auto', maxHeight: '88dvh' }"
+    >
+      <ng-container *ngTemplateOutlet="filterFields" />
+      <ng-template #footer>
+        <div class="edital-filters__drawer-footer">
+          <button
+            type="button"
+            class="edital-filters__drawer-clear"
+            (click)="clearSelectFilters()"
+          >
+            Limpar filtros
+          </button>
+          <button
+            type="button"
+            class="edital-filters__drawer-apply"
+            (click)="closeFiltersDrawer()"
+          >
+            {{ resultCount !== null ? "Ver " + resultCount + " projetos" : "Ver resultados" }}
+          </button>
+        </div>
+      </ng-template>
+    </p-drawer>
   }
 
-  @if (activeFilters.length) {
-    <div
-      class="edital-filters__active"
-      aria-label="Filtros ativos selecionados"
-    >
+  @if (optionsUnavailable) {
+    <p class="edital-filters__notice" role="status">
+      Não foi possível carregar as opções de filtro. A busca continua disponível.
+      <button type="button" class="text-action" (click)="retryOptions.emit()">Tentar novamente</button>
+    </p>
+  }
+
+  @if (activeCount > 0) {
+    <div class="edital-filters__active" aria-label="Filtros ativos selecionados">
       @for (chip of activeFilters; track chip.key) {
         <button
           type="button"
           class="edital-filters__active-chip"
           (click)="removeFilter(chip)"
-          [attr.aria-label]="'Remover ' + chip.label"
+          [attr.aria-label]="'Remover filtro ' + chip.label"
         >
           <span>{{ chip.label }}</span>
-          <i class="pi pi-times" aria-hidden="true"></i>
+          <span aria-hidden="true">×</span>
         </button>
       }
+      <button
+        type="button"
+        class="text-action"
+        (click)="onReset()"
+        aria-label="Limpar todos os filtros"
+      >
+        Limpar tudo
+      </button>
     </div>
   }
-
-  <div class="edital-filters__footer">
-    <div class="edital-filters__summary">
-      <span class="edital-filters__count" aria-live="polite">
-        <strong>{{ resultCount === null ? "—" : resultCount }}</strong>
-        {{
-          resultCount === null
-            ? "Resultados ainda não disponíveis"
-            : resultCount === 1
-              ? "projeto encontrado"
-              : "projetos encontrados"
-        }}
-        @if (activeCount > 0) {
-          <span
-            >· {{ activeCount }}
-            {{ activeCount === 1 ? "filtro ativo" : "filtros ativos" }}</span
-          >
-        }
-      </span>
-
-      @if (activeCount > 0) {
-        <button
-          type="button"
-          class="edital-filters__reset"
-          (click)="onReset()"
-          aria-label="Limpar todos os filtros"
-        >
-          <i class="pi pi-refresh" aria-hidden="true"></i>
-          Limpar tudo
-        </button>
-      }
-    </div>
-  </div>
 </section>

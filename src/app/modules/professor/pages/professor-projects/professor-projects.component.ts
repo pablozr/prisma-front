@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common'
-import { Component, OnInit, inject } from '@angular/core'
+import { Component, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { ConfirmationService } from 'primeng/api'
 import { ConfirmDialogModule } from 'primeng/confirmdialog'
 import { DialogModule } from 'primeng/dialog'
+import { InputTextModule } from 'primeng/inputtext'
 import { MultiSelectModule } from 'primeng/multiselect'
-import { BreadcrumbsComponent, IBreadcrumbItem } from '../../../global/components/breadcrumbs/breadcrumbs.component'
-import { HeaderComponent } from '../../../global/components/header/header.component'
+import { statusTone } from '../../../editais/utils/project-labels.utils'
 import { AppToastService } from '../../../global/services/toast/app-toast.service'
 import { IManagedProject, IProfessorCourse } from '../../interfaces/IProfessorProject'
 import { ProfessorProjectsService } from '../../services/professor-projects/professor-projects.service'
@@ -18,6 +18,7 @@ interface IProjectEdit {
   original_descricao: string
   image_url: string
   alt_text: string
+  original_alt_text: string
   image_file: File | null
   preview_url: string
 }
@@ -25,7 +26,7 @@ interface IProjectEdit {
 @Component({
   selector: 'app-professor-projects',
   standalone: true,
-  imports: [CommonModule, FormsModule, ConfirmDialogModule, DialogModule, MultiSelectModule, HeaderComponent, BreadcrumbsComponent],
+  imports: [CommonModule, FormsModule, ConfirmDialogModule, DialogModule, InputTextModule, MultiSelectModule],
   providers: [ConfirmationService],
   templateUrl: './professor-projects.component.html',
   styleUrl: './professor-projects.component.scss'
@@ -35,14 +36,15 @@ export class ProfessorProjectsComponent implements OnInit {
   private toast = inject(AppToastService)
   private confirmationService = inject(ConfirmationService)
 
-  readonly breadcrumbs: IBreadcrumbItem[] = [
-    { label: 'Início', route: '/home', icon: 'pi pi-home' },
-    { label: 'Meus projetos', icon: 'pi pi-briefcase' }
-  ]
+  readonly statusTone = statusTone
 
   projects: IManagedProject[] = []
   managerProject: IManagedProject | null = null
   loading = true
+  loadFailed = false
+  hasLoaded = false
+  appliedSearch = ''
+  @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>
   loadingProject = false
   savingProject = false
   savingLogo = false
@@ -83,7 +85,11 @@ export class ProfessorProjectsComponent implements OnInit {
 
   fetchProjects() {
     this.loading = true
-    this.projectsService.listMyProjects(this.page, this.pageSize, this.search).subscribe(({ projects, pagination }) => {
+    const term = this.search.trim()
+    this.projectsService.listMyProjects(this.page, this.pageSize, this.search).subscribe(({ failed, projects, pagination }) => {
+      this.loadFailed = !!failed
+      this.appliedSearch = term
+      this.hasLoaded = true
       this.projects = projects
       this.total = pagination.total
       this.totalPages = Math.max(1, pagination.total_pages || 1)
@@ -128,9 +134,52 @@ export class ProfessorProjectsComponent implements OnInit {
     this.clearPreviewObjectUrl()
   }
 
+  hasUnsavedChanges(): boolean {
+    const edit = this.edit
+    if (!edit) return false
+    return (
+      edit.descricao_curta.trim() !== edit.original_descricao_curta.trim() ||
+      edit.descricao.trim() !== edit.original_descricao.trim() ||
+      edit.image_file !== null ||
+      edit.alt_text.trim() !== edit.original_alt_text.trim() ||
+      (this.showNewOpportunityForm && (this.newOpportunity.descricao.trim() !== '' || this.newOpportunity.curso_ids.length > 0))
+    )
+  }
+
+  // O p-dialog só escuta Escape com [closable]=true, e aqui o X é nosso; então o Escape também é.
+  // Com um confirm aberto, o Escape é dele (fecha o confirm, não o editor).
+  @HostListener('document:keydown.escape')
+  onManagerEscape() {
+    if (!this.managerVisible || document.querySelector('.p-confirmdialog')) return
+    this.requestCloseManager()
+  }
+
+  requestCloseManager() {
+    if (!this.hasUnsavedChanges()) {
+      this.closeManager()
+      return
+    }
+    this.confirmationService.confirm({
+      header: 'Descartar alterações?',
+      message: 'Há alterações não salvas neste projeto. Se fechar agora, elas serão perdidas.',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Descartar e fechar',
+      rejectLabel: 'Continuar editando',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => this.closeManager()
+    })
+  }
+
   onSearch() {
     this.page = 1
     this.fetchProjects()
+  }
+
+  clearSearch() {
+    this.search = ''
+    this.onSearch()
+    this.searchInput?.nativeElement.focus()
   }
 
   onPageChange(nextPage: number) {
@@ -207,6 +256,7 @@ export class ProfessorProjectsComponent implements OnInit {
         this.edit.image_url = logo.image_url
         this.edit.preview_url = logo.image_url
         this.edit.alt_text = logo.alt_text || ''
+        this.edit.original_alt_text = logo.alt_text || ''
         this.edit.image_file = null
         this.clearPreviewObjectUrl()
         this.projects = this.projects.map(project => project.id === this.managerProject?.id ? this.managerProject : project)
@@ -276,16 +326,8 @@ export class ProfessorProjectsComponent implements OnInit {
     })
   }
 
-  getProjectSummary(project: IManagedProject): string {
-    return [project.process_code, project.institutional.type, project.institutional.status].filter(Boolean).join(' · ') || 'Sem metadados institucionais'
-  }
-
-  getProjectDescription(project: IManagedProject): string {
-    return project.editorial.short_description || project.editorial.description || project.institutional.summary || 'Sem descrição disponível.'
-  }
-
   getCourseNames(courses: IProfessorCourse[]): string {
-    return courses.map(course => course.name).join(', ') || '-'
+    return courses.map(course => course.name).join(', ') || 'Nenhum curso vinculado'
   }
 
   private buildEdit(project: IManagedProject): IProjectEdit {
@@ -299,6 +341,7 @@ export class ProfessorProjectsComponent implements OnInit {
       original_descricao: description,
       image_url: cover?.image_url || '',
       alt_text: cover?.alt_text || '',
+      original_alt_text: cover?.alt_text || '',
       image_file: null,
       preview_url: cover?.image_url || ''
     }

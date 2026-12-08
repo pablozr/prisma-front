@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing'
 import { EditalFiltersComponent } from './edital-filters.component'
 
 describe('EditalFiltersComponent', () => {
@@ -82,5 +83,67 @@ describe('EditalFiltersComponent', () => {
       { label: 'Secretaria Acadêmica — CLA', value: 21 },
       { label: 'Escola de Teatro', value: 22 }
     ])
+  })
+
+  it('counts only the select filters, ignoring the search text', () => {
+    const component = new EditalFiltersComponent()
+    component.filters = { search: 'saúde', areaIds: [1, 2], courseIds: [3], centerIds: [4], academicUnitIds: [5, 6], sort: 'recent' }
+
+    expect(component.selectFilterCount).toBe(6)
+  })
+
+  it('clears the select filters keeping search and sort', () => {
+    const component = new EditalFiltersComponent()
+    component.filters = { search: 'saúde', areaIds: [1], courseIds: [3], centerIds: [4], academicUnitIds: [5], sort: 'alphabetical' }
+    spyOn(component.filtersChange, 'emit')
+
+    component.clearSelectFilters()
+
+    expect(component.filters).toEqual({ search: 'saúde', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'alphabetical' })
+    expect(component.filtersChange.emit).toHaveBeenCalled()
+  })
+
+  it('summarises selections with singular and plural labels', () => {
+    const component = new EditalFiltersComponent()
+
+    expect(component.selectionSummary(0, 'área selecionada', 'áreas selecionadas')).toBe('')
+    expect(component.selectionSummary(1, 'área selecionada', 'áreas selecionadas')).toBe('1 área selecionada')
+    expect(component.selectionSummary(3, 'área selecionada', 'áreas selecionadas')).toBe('3 áreas selecionadas')
+  })
+
+  it('shows a drawer toggle with the active count on mobile', () => {
+    spyOn(window, 'matchMedia').and.returnValue({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {}
+    } as unknown as MediaQueryList)
+    const fixture = TestBed.createComponent(EditalFiltersComponent)
+    fixture.componentInstance.filters = { search: '', areaIds: [1, 2], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' }
+    fixture.componentInstance.areas = []
+    fixture.componentInstance.courses = []
+    fixture.componentInstance.units = []
+    fixture.detectChanges()
+
+    const el: HTMLElement = fixture.nativeElement
+    expect(el.querySelector('.edital-filters__drawer-toggle')?.textContent?.trim()).toBe('Filtros (2)')
+    expect(el.querySelector('.edital-filters__controls')).toBeNull()
+  })
+
+  it('shows a notice when options are unavailable and emits retryOptions on click', () => {
+    const fixture = TestBed.createComponent(EditalFiltersComponent)
+    const component = fixture.componentInstance
+    component.filters = { search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' }
+    component.areas = []
+    component.courses = []
+    component.units = []
+    component.optionsUnavailable = true
+    spyOn(component.retryOptions, 'emit')
+    fixture.detectChanges()
+
+    const el: HTMLElement = fixture.nativeElement
+    const notice = el.querySelector('.edital-filters__notice')
+    expect(notice?.textContent).toContain('Não foi possível carregar as opções de filtro')
+    notice?.querySelector('button')?.click()
+    expect(component.retryOptions.emit).toHaveBeenCalled()
   })
 })

@@ -1,0 +1,153 @@
+<div class="detail-shell">
+  <app-header></app-header>
+
+  <main id="conteudo" tabindex="-1">
+    @if (state(); as current) {
+      @if (current.status === 'ready') {
+            <section class="band band--detail">
+              <app-breadcrumbs [inverse]="true" [items]="breadcrumbs(current.project)"></app-breadcrumbs>
+              @if (current.project.institutional.type) {
+                <p class="detail-type">{{ current.project.institutional.type }}</p>
+              }
+              <h1 class="detail-title">{{ projectTitle(current.project) }}</h1>
+              @if (lede(current.project)) {
+                <p class="detail-lede">{{ lede(current.project) }}</p>
+              }
+            </section>
+
+            <div class="detail-grid">
+              @if (current.project.opportunities.length > 0) {
+                <aside class="detail-callout" aria-labelledby="callout-title">
+                  <h3 id="callout-title">Inscrições abertas</h3>
+                  <p>
+                    {{ current.project.opportunities.length }}
+                    {{ current.project.opportunities.length === 1 ? 'oportunidade' : 'oportunidades' }}
+                    @if (opportunityCourses(current.project)) {
+                      para estudantes de: {{ opportunityCourses(current.project) }}.
+                    }
+                  </p>
+                  @if (participateEmail(current.project); as email) {
+                    <a class="detail-callout__link" [href]="'mailto:' + email">Como participar</a>
+                  } @else {
+                    <a class="detail-callout__link" [routerLink]="[]" fragment="oportunidades">Como participar</a>
+                  }
+                </aside>
+              }
+
+              <dl class="detail-facts">
+                <div>
+                  <dt>Coordenação</dt>
+                  @for (contact of current.project.contacts; track contact.full_name; let first = $first) {
+                    <dd>
+                      @if (first && contact.institutional_email) {
+                        <a [href]="'mailto:' + contact.institutional_email">{{ contact.full_name }}</a>
+                      } @else {
+                        {{ contact.full_name }}
+                      }
+                    </dd>
+                  } @empty {
+                    <dd class="detail-missing">Não informada</dd>
+                  }
+                </div>
+                <div>
+                  <dt>Unidade</dt>
+                  @if (hasUnit(current.project)) {
+                    <dd>{{ unit(current.project) }}</dd>
+                  } @else {
+                    <dd class="detail-missing">Não informada</dd>
+                  }
+                </div>
+                <div>
+                  <dt>Período</dt>
+                  @if (hasPeriod(current.project)) {
+                    <dd>{{ period(current.project) }}</dd>
+                  } @else {
+                    <dd class="detail-missing">Não informado</dd>
+                  }
+                </div>
+                <div>
+                  <dt>Situação</dt>
+                  <dd>
+                    @if (current.project.institutional.status) {
+                      <span class="status-badge" [ngClass]="'status-badge--' + tone(current.project)">{{ current.project.institutional.status }}</span>
+                    } @else {
+                      <span class="detail-missing">Não informada</span>
+                    }
+                  </dd>
+                </div>
+                @if (current.project.editorial.areas.length > 0) {
+                  <div>
+                    <dt>Áreas</dt>
+                    <dd>
+                      @for (area of current.project.editorial.areas; track area.id; let last = $last) {
+                        <a [routerLink]="['/catalogo']" [queryParams]="{ area: area.id }">{{ area.name }}</a>@if (!last) {, }
+                      }
+                    </dd>
+                  </div>
+                }
+              </dl>
+
+              <div class="detail-main">
+                <section>
+                  <h2 class="section-title">Sobre o projeto</h2>
+                  @if (description(current.project)) {
+                    <p class="detail-body">{{ description(current.project) }}</p>
+                  } @else {
+                    <p class="detail-missing">Este projeto ainda não tem descrição publicada.</p>
+                  }
+                </section>
+
+                @if (current.project.opportunities.length > 0) {
+                  <section id="oportunidades">
+                    <h2 class="section-title">Oportunidades</h2>
+                    <ul class="detail-opportunities">
+                      @for (opportunity of current.project.opportunities; track opportunity.id) {
+                        <li>
+                          {{ opportunity.description }}
+                          @if (opportunity.courses.length > 0) {
+                            <span class="detail-opportunities__courses">Cursos: {{ courseNames(opportunity.courses) }}</span>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+              </div>
+
+              <p class="detail-record">
+                @if (current.project.process_code) {
+                  Processo {{ current.project.process_code }} ·
+                }
+                dados de origem SIE
+                @if (current.project.published_at) {
+                  · publicado em {{ publishedAt(current.project) }}
+                }
+              </p>
+            </div>
+      } @else if (current.status === 'not-found') {
+        <div class="detail-state">
+          <div class="portal-state" role="status">
+            <h2>Projeto não encontrado</h2>
+            <p>O projeto pode ter sido removido ou o endereço está incorreto.</p>
+            <a class="portal-button portal-button--secondary" [routerLink]="backTree">Voltar ao catálogo</a>
+          </div>
+        </div>
+      } @else if (current.status === 'error') {
+        <div class="detail-state">
+          <div class="portal-state" role="status">
+            <h2>Não foi possível carregar o projeto</h2>
+            <p>Verifique sua conexão e tente novamente.</p>
+            <button type="button" class="portal-button" (click)="retry()">Tentar novamente</button>
+          </div>
+        </div>
+      } @else {
+        <section class="band band--detail" role="status" aria-busy="true">
+          <span class="sr-only">Carregando projeto…</span>
+          <span class="skeleton-line" style="width: 40%"></span>
+          <span class="skeleton-line" style="width: 70%"></span>
+          <span class="skeleton-line" style="width: 55%"></span>
+        </section>
+      }
+    }
+  </main>
+</div>

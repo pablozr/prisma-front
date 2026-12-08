@@ -5,16 +5,19 @@
   z-index: 100;
 }
 .prisma-header {
-  background: var(--surface);
+  background: var(--header-bg);
 }
 .institution-bar {
-  background: #003653;
-  color: #d0e3ed;
-  font-size: 0.68rem;
+  background: #0a1a30;
+  color: #b9c8d8;
+  font-size: 12px;
+}
+:host-context(.my-app-dark) .institution-bar {
+  background: #08121f;
 }
 .institution-bar__inner {
   max-width: var(--container-max);
-  padding: 7px var(--gutter);
+  padding: 5px var(--gutter);
   margin: auto;
   display: flex;
   justify-content: space-between;
@@ -26,79 +29,46 @@
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: 12px;
 }
 .prisma-header__masthead {
-  background: #004169;
+  background: var(--header-bg);
 }
 .prisma-header__inner {
   max-width: var(--container-max);
-  min-height: 96px;
-  padding: 20px var(--gutter);
+  height: 64px;
+  padding: 0 var(--gutter);
   margin: auto;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
   gap: 28px;
 }
 .prisma-header__brand {
   display: inline-flex;
   align-items: center;
-  gap: 27px;
+  gap: 12px;
+  flex-shrink: 0;
   color: #fff;
   text-decoration: none;
 }
+.prisma-header__brand:hover {
+  text-decoration: none;
+}
 .prisma-header__logo {
-  width: 160px;
-  height: auto;
-  object-fit: contain;
+  width: auto;
+  height: 28px;
   display: block;
 }
-.prisma-header__brand-copy {
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid #ffffff55;
-  padding-left: 27px;
+.prisma-header__sep {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.25);
 }
 .prisma-header__title {
-  font-family: Calibri, "Segoe UI", sans-serif;
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 1.25;
-}
-.prisma-header__subtitle {
-  font-size: 0.77rem;
-  color: #d0e3ed;
-  margin-top: 4px;
-}
-.prisma-header__right {
-  display: flex;
-  align-items: center;
-}
-.prisma-header__signin {
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  color: #fff;
-  padding: 11px 0;
-  font-size: 0.8rem;
+  font-family: var(--font-serif);
+  font-size: 20px;
   font-weight: 500;
-}
-.prisma-header__signin i {
-  font-size: 0.8rem;
-}
-.prisma-navigation {
-  border-bottom: 1px solid var(--outline-variant);
-  background: var(--surface);
-}
-.prisma-navigation__inner {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  max-width: var(--container-max);
-  padding: 0 var(--gutter);
-  margin: auto;
+  line-height: 1;
 }
 .portal-nav {
   display: flex;
@@ -106,39 +76,69 @@
   gap: 28px;
   min-width: 0;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+.portal-nav::-webkit-scrollbar {
+  display: none;
 }
 .portal-nav a {
   display: inline-flex;
   align-items: center;
-  padding: 14px 0 12px;
-  border-bottom: 3px solid transparent;
-  color: var(--on-surface-variant);
-  font-size: 0.8rem;
+  color: #b9c8d8;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
 }
-.portal-nav a.active {
-  color: var(--primary-color);
-  border-color: var(--primary-color);
-  font-weight: 650;
-}
 .portal-nav a:hover {
-  color: var(--primary-color);
+  color: #fff;
   text-decoration: none;
-  border-bottom-color: var(--outline);
 }
-.prisma-header__theme {
+.portal-nav a.active {
+  color: #fff;
+  box-shadow: inset 0 -3px 0 var(--unirio-cyan);
+}
+.portal-nav a:focus-visible,
+.prisma-header__brand:focus-visible,
+.prisma-header__signin:focus-visible,
+.prisma-header__theme:focus-visible,
+.prisma-account__trigger:focus-visible,
+.institution-bar a:focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+.prisma-header__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-left: auto;
   flex-shrink: 0;
+}
+.prisma-header__signin {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  margin: 14px 0;
+  border-radius: 6px;
+  background: var(--unirio-blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+.prisma-header__signin:hover {
+  background: #005283;
+  text-decoration: none;
+}
+.prisma-header__theme {
   width: 36px;
   height: 36px;
   border: 0;
   border-radius: 4px;
-  color: var(--on-surface-variant);
+  color: #b9c8d8;
   background: transparent;
 }
 .prisma-header__theme:hover {
-  background: var(--surface-soft);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 .prisma-account {
   position: relative;
@@ -151,7 +151,7 @@
   background: transparent;
   color: #fff;
   padding: 4px;
-  font-size: 0.85rem;
+  font-size: 14px;
 }
 .prisma-account__trigger > i {
   font-size: 0.65rem;
@@ -159,7 +159,7 @@
 .prisma-account__initials {
   width: 32px;
   height: 32px;
-  border: 1px solid #ffffff66;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -168,12 +168,11 @@
 .prisma-account__menu {
   position: absolute;
   right: 0;
-  top: calc(100% + 16px);
+  top: calc(100% + 12px);
   background: var(--surface);
   color: var(--on-surface);
-  border: 1px solid var(--outline-variant);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
   width: min(320px, calc(100vw - 32px));
   padding: 20px;
   z-index: 5;
@@ -206,7 +205,7 @@
 }
 .prisma-account__item {
   border: 0;
-  border-top: 1px solid var(--outline-variant);
+  border-top: 1px solid var(--line);
   width: 100%;
   background: transparent;
   color: var(--primary-color);
@@ -217,51 +216,23 @@
   text-align: left;
   font-size: 0.8rem;
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .prisma-header__inner {
-    min-height: 86px;
-    gap: 16px;
-    padding-top: 16px;
-    padding-bottom: 16px;
-  }
-  .prisma-header__logo {
-    width: 113px;
-  }
-  .prisma-header__brand {
     gap: 16px;
   }
-  .prisma-header__brand-copy {
-    padding-left: 16px;
-  }
-  .prisma-header__title {
-    font-size: 1.2rem;
-  }
-  .prisma-header__subtitle {
-    font-size: 0.65rem;
-  }
-  .prisma-header__signin {
-    max-width: 75px;
-    line-height: 1.5;
-    font-size: 0.7rem;
-    gap: 8px;
-  }
-  .prisma-header__signin i {
+  .prisma-header__logo,
+  .prisma-header__sep {
     display: none;
   }
-  .institution-bar__inner > span {
-    font-size: 0.6rem;
-    max-width: 250px;
-  }
-  .institution-bar a {
-    font-size: 0.63rem;
-  }
   .portal-nav {
-    gap: 24px;
-  }
-  .portal-nav a {
-    font-size: 0.77rem;
+    gap: 20px;
+    overflow-x: auto;
   }
   .prisma-account__trigger-name {
     display: none;
+  }
+  .institution-bar__inner > span {
+    font-size: 11px;
+    max-width: 250px;
   }
 }

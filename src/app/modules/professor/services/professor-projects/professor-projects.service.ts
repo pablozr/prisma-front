@@ -48,6 +48,7 @@ export class ProfessorProjectsService {
   private withCreds = { withCredentials: true } as const
 
   listMyProjects(page = 1, pageSize = 10, search = ''): Observable<{
+    failed?: boolean
     projects: IManagedProject[]
     pagination: IProfessorProjectsPagination
   }> {
@@ -55,10 +56,7 @@ export class ProfessorProjectsService {
 
     return this.http.get<IApiEnvelope<IManagedProjectsPayload>>(`${API_BASE_URL}/me/projects`, { ...this.withCreds, params }).pipe(
       map(res => ({ projects: res.data.projetos, pagination: res.data.paginacao })),
-      catchError((err: unknown) => {
-        this.toast.error('Falha ao carregar projetos', extractHttpErrorDetail(err, 'Tente novamente.'))
-        return of({ projects: [], pagination: { page, page_size: pageSize, total: 0, total_pages: 1 } })
-      })
+      catchError(() => of({ failed: true, projects: [], pagination: { page, page_size: pageSize, total: 0, total_pages: 1 } }))
     )
   }
 

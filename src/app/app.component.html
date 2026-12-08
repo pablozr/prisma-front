@@ -10,7 +10,7 @@
   [hideTransitionOptions]="'260ms cubic-bezier(0.4, 0, 1, 1)'"
 />
 <router-outlet />
-@if (showHelpFab) {
+@if (showHelpFab && !inShell) {
   <footer class="portal-footer">
     <div class="portal-footer__inner">
       <div class="portal-footer__brand">

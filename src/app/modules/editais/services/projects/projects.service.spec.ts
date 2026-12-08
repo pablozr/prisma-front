@@ -37,6 +37,13 @@ describe('ProjectsService', () => {
     })
   })
 
+  it('propagates catalogue option errors', () => {
+    let failure: unknown
+    service.listAreas().subscribe({ error: error => failure = error })
+    http.expectOne(request => request.url.endsWith('/catalogues/areas-tematicas')).flush({}, { status: 500, statusText: 'Server Error' })
+    expect(failure).toBeTruthy()
+  })
+
   it('uses the public catalog contract and only supported server filters', () => {
     service.listProjects({ search: 'sustentabilidade', areaIds: [3], courseIds: [8], centerIds: [5], academicUnitIds: [6], sort: 'alphabetical' }).subscribe(response => {
       expect(response.projects[0].institutional.status).toBe('Ativo')

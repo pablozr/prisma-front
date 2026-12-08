@@ -21,9 +21,17 @@ export class AppComponent {
     private router: Router
   ) {}
 
+  private get currentPath(): string {
+    return this.router.url.split('?')[0].split('#')[0]
+  }
+
   get showHelpFab(): boolean {
-    const path = this.router.url.split('?')[0].split('#')[0]
-    return !this.fabHiddenPrefixes.some(prefix => path.startsWith(prefix))
+    return !this.fabHiddenPrefixes.some(prefix => this.currentPath.startsWith(prefix))
+  }
+
+  get inShell(): boolean {
+    const path = this.currentPath
+    return path.startsWith('/admin') || path.startsWith('/my-projects')
   }
 
   ngOnInit() {

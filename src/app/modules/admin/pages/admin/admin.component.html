@@ -1,467 +1,433 @@
-<div class="admin-shell">
-  <app-header></app-header>
+<h1 class="shell-title">Administração</h1>
 
-  <main class="admin-page" id="conteudo" tabindex="-1">
-    <app-breadcrumbs [items]="breadcrumbs"></app-breadcrumbs>
+@if (failedSyncRun; as failed) {
+  <div class="admin-alert" role="alert">
+    <p>
+      <strong>A última sincronização com o SIE falhou</strong> em
+      {{ (failed.finished_at ?? failed.started_at) | date: "dd/MM/yyyy HH:mm" }}.
+      Os dados podem estar desatualizados.
+    </p>
+    <button type="button" class="text-action" (click)="showSyncFailures()">Ver falhas</button>
+  </div>
+}
 
-    <header class="admin-header">
-      <span class="admin-header__rule" aria-hidden="true"></span>
-      <div class="admin-header__body">
-        <p class="admin-header__eyebrow">Área restrita · Administração</p>
-        <h1 class="admin-header__title">Painel administrativo</h1>
-        <p class="admin-header__lead">
-          Visão geral do sistema. Bem-vindo(a), <strong>{{ firstName }}</strong
-          >.
-        </p>
-      </div>
-      <span class="admin-header__scope" aria-hidden="true"
-        >UNIRIO · PRISMA</span
-      >
-    </header>
-
-    <section class="admin-metrics" aria-label="Indicadores">
+<dl class="admin-figures" aria-label="Indicadores">
+  <div class="admin-figure">
+    <dt>Projetos</dt>
+    <dd>
       @if (metricsLoading) {
-        <p class="admin-loading">Carregando métricas...</p>
+        <small>Carregando…</small>
+      } @else if (metrics) {
+        {{ formatNumber(metrics.total_projects) }}
+        <small>{{ formatNumber(metrics.inactive_projects) }} ocultos</small>
       } @else {
-        @for (metric of metrics; track metric.label) {
-          <article class="admin-metric">
-            <header>
-              <p class="admin-metric__label">{{ metric.label }}</p>
-            </header>
-            <p class="admin-metric__value">{{ formatNumber(metric.value) }}</p>
-            <p class="admin-metric__hint">{{ metric.hint }}</p>
-          </article>
-        }
+        <small>Indisponível</small>
       }
-    </section>
+    </dd>
+  </div>
+  <div class="admin-figure">
+    <dt>Usuários</dt>
+    <dd>
+      @if (metricsLoading) {
+        <small>Carregando…</small>
+      } @else if (metrics) {
+        {{ formatNumber(metrics.total_users) }}
+        <small>{{ formatNumber(metrics.active_users) }} ativos</small>
+      } @else {
+        <small>Indisponível</small>
+      }
+    </dd>
+  </div>
+  <div class="admin-figure">
+    <dt>Última sincronização</dt>
+    <dd class="admin-last-sync">
+      @if (!latestSyncLoaded) {
+        <small>Carregando…</small>
+      } @else if (latestSyncFailed) {
+        <small>Não foi possível carregar</small>
+      } @else if (latestSyncRun) {
+        <span class="status-badge" [ngClass]="'status-badge--' + syncRunStatusTone(latestSyncRun.status)">{{ syncRunStatusLabel(latestSyncRun.status) }}</span>
+        <small><time>{{ (latestSyncRun.finished_at ?? latestSyncRun.started_at) | date: "dd/MM/yyyy HH:mm" }}</time></small>
+      } @else {
+        <small>Nenhuma execução registrada</small>
+      }
+    </dd>
+  </div>
+</dl>
 
-    <section
-      class="admin-panel admin-panel--tabs"
-      aria-label="Gestão administrativa"
-    >
-      <p-tabs value="users">
-        <p-tablist>
-          <p-tab value="users">Usuários</p-tab>
-          <p-tab value="projects">Projetos</p-tab>
-          <p-tab value="sync-runs">Sincronizações</p-tab>
-        </p-tablist>
+<section class="data-panel" aria-label="Gestão administrativa">
+  <p-tabs [value]="activeTab" (valueChange)="selectTab($event)">
+    <p-tablist>
+      <p-tab value="usuarios">Usuários</p-tab>
+      <p-tab value="projetos">Projetos</p-tab>
+      <p-tab value="sincronizacoes">Sincronizações</p-tab>
+    </p-tablist>
 
-        <p-tabpanels>
-          <p-tabpanel value="users">
-            <div class="admin-users__toolbar">
-              <input
-                pInputText
-                type="text"
-                placeholder="Buscar por nome ou e-mail"
-                aria-label="Buscar usuários por nome ou e-mail"
-                [(ngModel)]="userSearch"
-                (keydown.enter)="onSearchUsers()"
-              />
-              <button
-                pButton
-                type="button"
-                label="Buscar"
-                (click)="onSearchUsers()"
-                [disabled]="usersLoading"
-              ></button>
+    <p-tabpanels>
+      <p-tabpanel value="usuarios">
+        <div class="data-toolbar">
+          <form role="search" class="data-toolbar__search" (ngSubmit)="onSearchUsers()">
+            <input
+              #userSearchInput
+              pInputText
+              type="text"
+              name="userSearch"
+              placeholder="Buscar por nome ou e-mail"
+              aria-label="Buscar usuários por nome ou e-mail"
+              aria-keyshortcuts="/"
+              [(ngModel)]="userSearch"
+            />
+            <kbd aria-hidden="true">/</kbd>
+          </form>
+        </div>
+
+        @if (usersLoading) {
+          <p class="data-state" role="status">Carregando usuários…</p>
+        } @else if (usersFailed) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Não foi possível carregar os usuários</p>
+            <p>Verifique sua conexão e tente novamente.</p>
+            <div class="data-state__action">
+              <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="loadUsers()">Tentar novamente</button>
             </div>
-
-            @if (usersLoading) {
-              <p class="admin-loading">Carregando usuários...</p>
-            } @else if (!users.length) {
-              <p class="admin-loading">Nenhum usuário encontrado.</p>
-            } @else {
-              <div class="admin-users__table-wrap">
-                <table class="admin-users__table">
-                  <thead>
-                    <tr>
-                      <th>Nome</th>
-                      <th>E-mail</th>
-                      <th>Perfil</th>
-                      <th>Status</th>
-                      <th>Acesso recente</th>
-                      <th>Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (user of users; track user.id) {
-                      <tr>
-                        <td>{{ user.full_name }}</td>
-                        <td>{{ user.institutional_email }}</td>
-                        <td>
-                          <p-select
-                            styleClass="admin-select"
-                            appendTo="body"
-                            panelStyleClass="admin-select-panel"
-                            [options]="roleOptions"
-                            optionLabel="label"
-                            optionValue="value"
-                            [(ngModel)]="userDraftById[user.id].role"
-                            [ariaLabel]="'Perfil de ' + user.full_name"
-                          />
-                        </td>
-                        <td>
-                          <label class="admin-toggle">
-                            <input
-                              type="checkbox"
-                              [(ngModel)]="userDraftById[user.id].is_active"
-                            />
-                            <span
-                              class="admin-toggle__track"
-                              aria-hidden="true"
-                            ></span>
-                            <span class="admin-toggle__label">{{
-                              userDraftById[user.id].is_active
-                                ? "Ativo"
-                                : "Inativo"
-                            }}</span>
-                          </label>
-                        </td>
-                        <td>
-                          {{
-                            user.last_login_at
-                              ? (user.last_login_at | date: "dd/MM/yyyy HH:mm")
-                              : "Sem acesso"
-                          }}
-                        </td>
-                        <td>
+          </div>
+        } @else if (!users.length && usersAppliedSearch) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Nenhum usuário encontrado para “{{ usersAppliedSearch }}”</p>
+            <p>Confira a grafia ou busque por outro nome ou e-mail.</p>
+            <div class="data-state__action">
+              <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="clearUserSearch()">Limpar busca</button>
+            </div>
+          </div>
+        } @else if (!users.length) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Nenhum usuário cadastrado ainda</p>
+            <p>Os usuários aparecem aqui depois do primeiro acesso ao PRISMA.</p>
+          </div>
+        } @else {
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Usuário</th>
+                  <th scope="col">Perfil</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Último acesso</th>
+                  <th scope="col"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of users; track user.id) {
+                  <tr>
+                    <td>
+                      {{ user.full_name }}
+                      <small>{{ user.institutional_email }}</small>
+                    </td>
+                    @if (editingUserId === user.id) {
+                      <td>
+                        <p-select
+                          styleClass="admin-select"
+                          appendTo="body"
+                          panelStyleClass="admin-select-panel"
+                          [options]="roleOptions"
+                          optionLabel="label"
+                          optionValue="value"
+                          [(ngModel)]="userDraftById[user.id].role"
+                          [ariaLabel]="'Perfil de ' + user.full_name"
+                        />
+                      </td>
+                      <td>
+                        <label class="admin-toggle">
+                          <input type="checkbox" [(ngModel)]="userDraftById[user.id].is_active" />
+                          <span>{{ userDraftById[user.id].is_active ? "Ativo" : "Inativo" }}</span>
+                        </label>
+                      </td>
+                    } @else {
+                      <td>{{ roleLabel(user.role) }}</td>
+                      <td>
+                        <span class="status-badge" [ngClass]="user.is_active ? 'status-badge--success' : 'status-badge--neutral'">{{ user.is_active ? "Ativo" : "Inativo" }}</span>
+                      </td>
+                    }
+                    <td>
+                      {{ user.last_login_at ? (user.last_login_at | date: "dd/MM/yyyy HH:mm") : "Sem acesso" }}
+                    </td>
+                    <td>
+                      @if (editingUserId === user.id) {
+                        <div class="data-table__actions">
                           <button
-                            pButton
                             type="button"
-                            label="Salvar"
-                            [disabled]="
-                              !hasUserChanges(user) || savingUserById[user.id]
-                            "
+                            class="portal-button portal-button--sm"
+                            [disabled]="!hasUserChanges(user) || savingUserById[user.id]"
                             (click)="saveUser(user)"
-                          ></button>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-
-              @if (usersPagination.total_pages > 1) {
-                <nav
-                  class="admin-pagination"
-                  aria-label="Paginação de usuários"
-                >
-                  <button
-                    pButton
-                    type="button"
-                    severity="secondary"
-                    label="Anterior"
-                    [disabled]="usersPage <= 1"
-                    (click)="onUsersPageChange(usersPage - 1)"
-                  ></button>
-                  <span
-                    >Página {{ usersPagination.page }} de
-                    {{ usersPagination.total_pages }}</span
-                  >
-                  <button
-                    pButton
-                    type="button"
-                    severity="secondary"
-                    label="Próxima"
-                    [disabled]="usersPage >= usersPagination.total_pages"
-                    (click)="onUsersPageChange(usersPage + 1)"
-                  ></button>
-                </nav>
-              }
-            }
-          </p-tabpanel>
-
-          <p-tabpanel value="projects">
-            <div class="admin-users__toolbar">
-              <input
-                pInputText
-                type="text"
-                placeholder="Buscar por título ou descrição"
-                aria-label="Buscar projetos por título ou descrição"
-                [(ngModel)]="projectSearch"
-                (keydown.enter)="onSearchProjects()"
-              />
-              <button
-                pButton
-                type="button"
-                label="Buscar"
-                (click)="onSearchProjects()"
-                [disabled]="projectsLoading"
-              ></button>
-            </div>
-
-            @if (projectsLoading) {
-              <p class="admin-loading">Carregando projetos...</p>
-            } @else if (!projects.length) {
-              <p class="admin-loading">Nenhum projeto encontrado.</p>
-            } @else {
-              <div class="admin-users__table-wrap">
-                <table class="admin-users__table admin-projects__table">
-                  <thead>
-                    <tr>
-                      <th>Projeto</th>
-                      <th>Gestores</th>
-                      <th>Situação institucional</th>
-                      <th>Publicação editorial</th>
-                      <th>Visível no catálogo</th>
-                      <th>Atualizado em</th>
-                      <th>Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (project of projects; track project.id) {
-                      <tr>
-                        <td>
-                          <div class="admin-projects__title">
-                            {{ project.title }}
-                          </div>
-                          <small>{{
-                            project.process_code || "Sem código"
-                          }}</small>
-                        </td>
-                        <td>
-                          @if (project.managers.length) {
-                            @for (
-                              manager of project.managers;
-                              track manager.person_id
-                            ) {
-                              <div>
-                                {{ manager.full_name || (manager.profile | titlecase) }} ·
-                                {{ managerSourceLabel(manager.permission_source) }}
-                                @if (manager.institutional_email) {
-                                  <small>{{ manager.institutional_email }}</small>
-                                }
-                              </div>
-                            }
-                          } @else {
-                            <span>Sem gestores com permissão ativa</span>
-                          }
-                        </td>
-                        <td>
-                          <div>
-                            {{ project.source_status || "Não informado" }}
-                          </div>
-                          <small>{{
-                            project.source_type || "Tipo não informado"
-                          }}</small>
-                        </td>
-                        <td>
-                          <p-select
-                            styleClass="admin-select admin-select--status"
-                            appendTo="body"
-                            panelStyleClass="admin-select-panel"
-                            [options]="projectStatusOptions"
-                            optionLabel="label"
-                            optionValue="value"
-                            [(ngModel)]="
-                              projectDraftById[project.id].publication_status
-                            "
-                            [ariaLabel]="'Publicação de ' + project.title"
-                          />
-                        </td>
-                        <td>
-                          <label class="admin-toggle">
-                            <input
-                              type="checkbox"
-                              [(ngModel)]="
-                                projectDraftById[project.id].is_visible
-                              "
-                            />
-                            <span
-                              class="admin-toggle__track"
-                              aria-hidden="true"
-                            ></span>
-                            <span class="admin-toggle__label">{{
-                              projectDraftById[project.id].is_visible
-                                ? "Visível"
-                                : "Oculto"
-                            }}</span>
-                          </label>
-                        </td>
-                        <td>
-                          {{ project.updated_at | date: "dd/MM/yyyy HH:mm" }}
-                        </td>
-                        <td>
-                          <button
-                            pButton
-                            type="button"
-                            label="Salvar"
-                            [disabled]="
-                              !hasProjectChanges(project) ||
-                              savingProjectById[project.id]
-                            "
-                            (click)="saveProject(project)"
-                          ></button>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-
-              @if (projectsPagination.total_pages > 1) {
-                <nav
-                  class="admin-pagination"
-                  aria-label="Paginação de projetos"
-                >
-                  <button
-                    pButton
-                    type="button"
-                    severity="secondary"
-                    label="Anterior"
-                    [disabled]="projectsPage <= 1"
-                    (click)="onProjectsPageChange(projectsPage - 1)"
-                  ></button>
-                  <span
-                    >Página {{ projectsPagination.page }} de
-                    {{ projectsPagination.total_pages }}</span
-                  >
-                  <button
-                    pButton
-                    type="button"
-                    severity="secondary"
-                    label="Próxima"
-                    [disabled]="projectsPage >= projectsPagination.total_pages"
-                    (click)="onProjectsPageChange(projectsPage + 1)"
-                  ></button>
-                </nav>
-              }
-            }
-          </p-tabpanel>
-
-          <p-tabpanel value="sync-runs">
-            <p class="admin-sync-runs__intro">
-              Acompanhe as execuções automáticas de sincronização com o SIE.
-            </p>
-
-            @if (syncRunsLoading) {
-              <p class="admin-loading">
-                Carregando execuções de sincronização...
-              </p>
-            } @else if (!syncRuns.length) {
-              <p class="admin-loading">
-                Nenhuma execução de sincronização encontrada.
-              </p>
-            } @else {
-              <div class="admin-users__table-wrap">
-                <table class="admin-users__table admin-sync-runs__table">
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Fonte</th>
-                      <th>Status</th>
-                      <th>Completude</th>
-                      <th>Horário</th>
-                      <th>Contagens</th>
-                      <th>Resumo de falha</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (run of syncRuns; track run.id) {
-                      <tr>
-                        <td>#{{ run.id }}</td>
-                        <td>{{ syncSourceLabel(run.source) }}</td>
-                        <td>{{ syncRunStatusLabel(run.status) }}</td>
-                        <td>
-                          {{ run.is_complete ? "Completa" : "Incompleta" }}
-                        </td>
-                        <td>
-                          <div>
-                            Início:
-                            {{ run.started_at | date: "dd/MM/yyyy HH:mm" }}
-                          </div>
-                          <small
-                            >Fim:
-                            {{
-                              run.finished_at
-                                ? (run.finished_at | date: "dd/MM/yyyy HH:mm")
-                                : "Em andamento"
-                            }}</small
-                          >
-                        </td>
-                        <td>
-                          <div>Páginas: {{ run.pages_processed }}</div>
-                          <small
-                            >Linhas: {{ run.rows_received }} · Projetos:
-                            {{ run.projects_upserted }} · Participações:
-                            {{ run.participants_upserted }}</small
-                          >
-                        </td>
-                        <td>
-                          @if (run.error_summary) {
-                            <p class="admin-sync-runs__failure">
-                              {{ formatFailureSummary(run.error_summary) }}
-                            </p>
-                            <button
-                              pButton
-                              type="button"
-                              label="Ver detalhes"
-                              severity="secondary"
-                              (click)="openSyncRunFailures(run.id)"
-                            ></button>
-                          } @else {
-                            <span>Sem falhas registradas</span>
-                          }
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-
-              @if (syncRunsPagination.total_pages > 1) {
-                <nav
-                  class="admin-pagination"
-                  aria-label="Paginação de sincronizações"
-                >
-                  <button
-                    pButton
-                    type="button"
-                    severity="secondary"
-                    label="Anterior"
-                    [disabled]="syncRunsPage <= 1"
-                    (click)="onSyncRunsPageChange(syncRunsPage - 1)"
-                  ></button>
-                  <span
-                    >Página {{ syncRunsPagination.page }} de
-                    {{ syncRunsPagination.total_pages }}</span
-                  >
-                  <button
-                    pButton
-                    type="button"
-                    severity="secondary"
-                    label="Próxima"
-                    [disabled]="syncRunsPage >= syncRunsPagination.total_pages"
-                    (click)="onSyncRunsPageChange(syncRunsPage + 1)"
-                  ></button>
-                </nav>
-              }
-            }
-
-            @if (selectedSyncRunId !== null) {
-              <section class="admin-sync-runs__failures">
-                <h4>Falhas da execução #{{ selectedSyncRunId }}</h4>
-                @if (syncRunFailuresLoading) {
-                  <p class="admin-loading">Carregando falhas...</p>
-                } @else if (!syncRunFailures.length) {
-                  <p class="admin-loading">
-                    Essa execução não possui falhas detalhadas.
-                  </p>
-                } @else {
-                  <ul>
-                    @for (
-                      failure of syncRunFailures;
-                      track failure.sync_run_id
-                    ) {
-                      <li>{{ formatFailureSummary(failure.error_summary) }}</li>
-                    }
-                  </ul>
+                          >Salvar</button>
+                          <button type="button" class="text-action" (click)="cancelEditUser(user)">Cancelar</button>
+                        </div>
+                      } @else {
+                        <button type="button" class="text-action" [attr.aria-label]="'Editar ' + user.full_name" (click)="startEditUser(user)">Editar</button>
+                      }
+                    </td>
+                  </tr>
                 }
-              </section>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="data-footer">
+            <span>Página {{ usersPagination.page }} de {{ usersPagination.total_pages }}</span>
+            @if (usersPagination.total_pages > 1) {
+              <nav class="data-footer__pager" aria-label="Paginação de usuários">
+                <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="usersPage <= 1" (click)="onUsersPageChange(usersPage - 1)">Anterior</button>
+                <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="usersPage >= usersPagination.total_pages" (click)="onUsersPageChange(usersPage + 1)">Próxima</button>
+              </nav>
             }
-          </p-tabpanel>
-        </p-tabpanels>
-      </p-tabs>
-    </section>
-  </main>
-</div>
+          </div>
+        }
+      </p-tabpanel>
+
+      <p-tabpanel value="projetos">
+        <div class="data-toolbar">
+          <form role="search" class="data-toolbar__search" (ngSubmit)="onSearchProjects()">
+            <input
+              #projectSearchInput
+              pInputText
+              type="text"
+              name="projectSearch"
+              placeholder="Buscar por título ou descrição"
+              aria-label="Buscar projetos por título ou descrição"
+              aria-keyshortcuts="/"
+              [(ngModel)]="projectSearch"
+            />
+            <kbd aria-hidden="true">/</kbd>
+          </form>
+        </div>
+
+        @if (projectsLoading) {
+          <p class="data-state" role="status">Carregando projetos…</p>
+        } @else if (projectsFailed) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Não foi possível carregar os projetos</p>
+            <p>Verifique sua conexão e tente novamente.</p>
+            <div class="data-state__action">
+              <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="loadProjects()">Tentar novamente</button>
+            </div>
+          </div>
+        } @else if (!projects.length && projectsAppliedSearch) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Nenhum projeto encontrado para “{{ projectsAppliedSearch }}”</p>
+            <p>Confira a grafia ou busque por outro título.</p>
+            <div class="data-state__action">
+              <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="clearProjectSearch()">Limpar busca</button>
+            </div>
+          </div>
+        } @else if (!projects.length) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Nenhum projeto importado ainda</p>
+            <p>Os projetos aparecem aqui após a primeira sincronização com o SIE.</p>
+          </div>
+        } @else {
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Projeto</th>
+                  <th scope="col">Gestores</th>
+                  <th scope="col">Situação institucional</th>
+                  <th scope="col">Publicação</th>
+                  <th scope="col">No catálogo</th>
+                  <th scope="col">Atualizado em</th>
+                  <th scope="col"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (project of projects; track project.id) {
+                  <tr>
+                    <td class="admin-project-cell">
+                      <strong>{{ project.title || 'Projeto sem título' }}</strong>
+                      <small>{{ project.process_code || "Sem código" }}</small>
+                    </td>
+                    <td>
+                      @if (project.managers.length) {
+                        @for (manager of project.managers; track manager.person_id) {
+                          <div>
+                            {{ manager.full_name || (manager.profile | titlecase) }} ·
+                            {{ managerSourceLabel(manager.permission_source) }}
+                            @if (manager.institutional_email) {
+                              <small>{{ manager.institutional_email }}</small>
+                            }
+                          </div>
+                        }
+                      } @else {
+                        <span>Sem gestores com permissão ativa</span>
+                      }
+                    </td>
+                    <td>
+                      {{ project.source_status || "Não informado" }}
+                      <small>{{ project.source_type || "Tipo não informado" }}</small>
+                    </td>
+                    @if (editingProjectId === project.id) {
+                      <td>
+                        <p-select
+                          styleClass="admin-select admin-select--status"
+                          appendTo="body"
+                          panelStyleClass="admin-select-panel"
+                          [options]="projectStatusOptions"
+                          optionLabel="label"
+                          optionValue="value"
+                          [(ngModel)]="projectDraftById[project.id].publication_status"
+                          [ariaLabel]="'Publicação de ' + project.title"
+                        />
+                      </td>
+                      <td>
+                        <label class="admin-toggle">
+                          <input type="checkbox" [(ngModel)]="projectDraftById[project.id].is_visible" />
+                          <span>{{ projectDraftById[project.id].is_visible ? "Visível" : "Oculto" }}</span>
+                        </label>
+                      </td>
+                    } @else {
+                      <td>
+                        <span class="status-badge" [ngClass]="'status-badge--' + publicationTone(project.publication_status)">{{ publicationLabel(project.publication_status) }}</span>
+                      </td>
+                      <td>
+                        <span class="status-badge" [ngClass]="project.is_visible ? 'status-badge--success' : 'status-badge--neutral'">{{ project.is_visible ? "Visível" : "Oculto" }}</span>
+                      </td>
+                    }
+                    <td>{{ project.updated_at | date: "dd/MM/yyyy HH:mm" }}</td>
+                    <td>
+                      @if (editingProjectId === project.id) {
+                        <div class="data-table__actions">
+                          <button
+                            type="button"
+                            class="portal-button portal-button--sm"
+                            [disabled]="!hasProjectChanges(project) || savingProjectById[project.id]"
+                            (click)="saveProject(project)"
+                          >Salvar</button>
+                          <button type="button" class="text-action" (click)="cancelEditProject(project)">Cancelar</button>
+                        </div>
+                      } @else {
+                        <button type="button" class="text-action" [attr.aria-label]="'Editar ' + project.title" (click)="startEditProject(project)">Editar</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="data-footer">
+            <span>Página {{ projectsPagination.page }} de {{ projectsPagination.total_pages }}</span>
+            @if (projectsPagination.total_pages > 1) {
+              <nav class="data-footer__pager" aria-label="Paginação de projetos">
+                <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="projectsPage <= 1" (click)="onProjectsPageChange(projectsPage - 1)">Anterior</button>
+                <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="projectsPage >= projectsPagination.total_pages" (click)="onProjectsPageChange(projectsPage + 1)">Próxima</button>
+              </nav>
+            }
+          </div>
+        }
+      </p-tabpanel>
+
+      <p-tabpanel value="sincronizacoes">
+        <p class="admin-sync-intro">Acompanhe as execuções automáticas de sincronização com o SIE.</p>
+
+        @if (syncRunsLoading) {
+          <p class="data-state" role="status">Carregando execuções de sincronização…</p>
+        } @else if (syncRunsFailed) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Não foi possível carregar as sincronizações</p>
+            <p>Verifique sua conexão e tente novamente.</p>
+            <div class="data-state__action">
+              <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="loadSyncRuns()">Tentar novamente</button>
+            </div>
+          </div>
+        } @else if (!syncRuns.length) {
+          <div class="data-state" role="status">
+            <p class="data-state__title">Nenhuma sincronização executada ainda</p>
+            <p>As execuções automáticas com o SIE aparecem aqui assim que rodarem.</p>
+          </div>
+        } @else {
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Fonte</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Completude</th>
+                  <th scope="col">Horário</th>
+                  <th scope="col">Contagens</th>
+                  <th scope="col">Resumo de falha</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (run of syncRuns; track run.id) {
+                  <tr>
+                    <td>#{{ run.id }}</td>
+                    <td>{{ syncSourceLabel(run.source) }}</td>
+                    <td>
+                      <span class="status-badge" [ngClass]="'status-badge--' + syncRunStatusTone(run.status)">{{ syncRunStatusLabel(run.status) }}</span>
+                    </td>
+                    <td>
+                      <span class="status-badge" [ngClass]="run.is_complete ? 'status-badge--success' : 'status-badge--warn'">{{ run.is_complete ? "Completa" : "Incompleta" }}</span>
+                    </td>
+                    <td>
+                      Início: {{ run.started_at | date: "dd/MM/yyyy HH:mm" }}
+                      <small>Fim: {{ run.finished_at ? (run.finished_at | date: "dd/MM/yyyy HH:mm") : "Em andamento" }}</small>
+                    </td>
+                    <td>
+                      Páginas: {{ run.pages_processed }}
+                      <small>Linhas: {{ run.rows_received }} · Projetos: {{ run.projects_upserted }} · Participações: {{ run.participants_upserted }}</small>
+                    </td>
+                    <td>
+                      @if (run.error_summary) {
+                        <p class="admin-sync-failure">{{ formatFailureSummary(run.error_summary) }}</p>
+                        <button type="button" class="text-action" (click)="openSyncRunFailures(run.id)">Ver detalhes</button>
+                      } @else {
+                        <span>Sem falhas registradas</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="data-footer">
+            <span>Página {{ syncRunsPagination.page }} de {{ syncRunsPagination.total_pages }}</span>
+            @if (syncRunsPagination.total_pages > 1) {
+              <nav class="data-footer__pager" aria-label="Paginação de sincronizações">
+                <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="syncRunsPage <= 1" (click)="onSyncRunsPageChange(syncRunsPage - 1)">Anterior</button>
+                <button type="button" class="portal-button portal-button--secondary portal-button--sm" [disabled]="syncRunsPage >= syncRunsPagination.total_pages" (click)="onSyncRunsPageChange(syncRunsPage + 1)">Próxima</button>
+              </nav>
+            }
+          </div>
+        }
+
+        @if (selectedSyncRunId !== null) {
+          <section #syncFailures class="admin-sync-failures" tabindex="-1" aria-live="polite">
+            <h2>Falhas da execução #{{ selectedSyncRunId }}</h2>
+            @if (syncRunFailuresLoading) {
+              <p class="data-state" role="status">Carregando falhas…</p>
+            } @else if (syncRunFailuresFailed) {
+              <div class="data-state" role="status">
+                <p class="data-state__title">Não foi possível carregar as falhas desta execução</p>
+                <p>Verifique sua conexão e tente novamente.</p>
+                <div class="data-state__action">
+                  <button type="button" class="portal-button portal-button--secondary portal-button--sm" (click)="retrySyncRunFailures()">Tentar novamente</button>
+                </div>
+              </div>
+            } @else if (!syncRunFailures.length) {
+              <div class="data-state" role="status">
+                <p class="data-state__title">Esta execução não registrou falhas detalhadas.</p>
+              </div>
+            } @else {
+              <ul>
+                @for (failure of syncRunFailures; track failure.sync_run_id) {
+                  <li>{{ formatFailureSummary(failure.error_summary) }}</li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</section>

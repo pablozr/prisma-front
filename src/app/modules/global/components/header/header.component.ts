@@ -1,8 +1,6 @@
 import { Component, DestroyRef, ElementRef, HostListener, inject } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { CommonModule } from '@angular/common'
 import { Router, RouterLink, RouterLinkActive } from '@angular/router'
-import { SidebarComponent } from '../sidebar/sidebar.component'
 import { ISigninData } from '../../interfaces/ISignin'
 import { UsersService } from '../../services/users/users.service'
 import { ThemeService } from '../../services/theme/theme.service'
@@ -11,7 +9,7 @@ import { sanitizeReturnUrl } from '../../utils/return-url.utils'
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })

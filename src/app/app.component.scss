@@ -1,6 +1,8 @@
 .portal-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--outline-variant);
+  background: var(--surface-app);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 13px;
   padding: 32px var(--gutter) 26px;
 }
 .portal-footer__inner {
@@ -21,8 +23,8 @@
   letter-spacing: 0.02em;
 }
 .portal-footer__brand p {
-  font-size: 0.69rem;
-  color: var(--on-surface-variant);
+  font-size: 13px;
+  color: var(--ink-3);
   margin: 7px 0 0;
   max-width: 55ch;
 }
@@ -30,7 +32,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 22px;
-  font-size: 0.73rem;
+  font-size: 13px;
 }
 .portal-footer nav i {
   font-size: 0.6rem;
@@ -39,9 +41,9 @@
   max-width: calc(var(--container-max) - 2 * var(--gutter));
   margin: 24px auto 0;
   padding-top: 20px;
-  border-top: 1px solid var(--outline-variant);
-  color: var(--on-surface-variant);
-  font-size: 0.63rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 13px;
 }
 @media (max-width: 640px) {
   .portal-footer {

@@ -1,10 +1,10 @@
 import { Component, Input } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { RouterLink } from '@angular/router'
+import { RouterLink, UrlTree } from '@angular/router'
 
 export interface IBreadcrumbItem {
   label: string
-  route?: string
+  route?: string | UrlTree
   icon?: string
 }
 
@@ -18,4 +18,5 @@ export interface IBreadcrumbItem {
 export class BreadcrumbsComponent {
   @Input() items: IBreadcrumbItem[] = []
   @Input() ariaLabel = 'Navegação estrutural'
+  @Input() inverse = false
 }

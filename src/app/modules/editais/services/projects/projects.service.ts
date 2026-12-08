@@ -130,9 +130,7 @@ export class ProjectsService {
   }
 
   listAreas(): Observable<IProjectArea[]> {
-    return this.listCatalogue<IAreaCatalogueItem>(EDITAIS_ROUTES.listAreas).pipe(
-      catchError(() => of([]))
-    )
+    return this.listCatalogue<IAreaCatalogueItem>(EDITAIS_ROUTES.listAreas)
   }
 
   listUnits(): Observable<IOrganizationalUnit[]> {
@@ -142,22 +140,18 @@ export class ProjectsService {
         name: unit.name,
         unit_type: unit.unit_type || (unit.type === 'centro' ? 'centro' : 'unidade'),
         parent_unit_id: unit.parent_unit_id ?? null
-      }))),
-      catchError(() => of([]))
+      })))
     )
   }
 
   listCenters(): Observable<IOrganizationalUnit[]> {
     return this.listCatalogue<IUnitCatalogueItem>(EDITAIS_ROUTES.listCenters).pipe(
-      map(data => data.map(center => ({ id: center.id, name: center.name, unit_type: 'centro' as const, parent_unit_id: null }))),
-      catchError(() => of([]))
+      map(data => data.map(center => ({ id: center.id, name: center.name, unit_type: 'centro' as const, parent_unit_id: null })))
     )
   }
 
   listCourses(): Observable<ICourse[]> {
-    return this.listCatalogue<ICourseCatalogueItem>(EDITAIS_ROUTES.listCourses).pipe(
-      catchError(() => of([]))
-    )
+    return this.listCatalogue<ICourseCatalogueItem>(EDITAIS_ROUTES.listCourses)
   }
 
   private listCatalogue<T>(url: string): Observable<T[]> {
