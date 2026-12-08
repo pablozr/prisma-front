@@ -7,6 +7,7 @@ import {
   ICourse,
   IOrganizationalUnit,
   IFacetCount,
+  IFacetValueCount,
   IProjectArea,
   IProjectFacets,
   IProjectFilters
@@ -21,13 +22,16 @@ interface IOption<T = string | number> {
   icon?: string
 }
 
-type IArrayFilterKey = 'areaIds' | 'centerIds' | 'academicUnitIds' | 'courseIds'
+type IArrayFilterKey = 'areaIds' | 'centerIds' | 'academicUnitIds' | 'courseIds' | 'types' | 'statuses'
 
 type IFilterChipType =
   | 'area'
   | 'center'
   | 'academicUnit'
   | 'course'
+  | 'type'
+  | 'status'
+  | 'year'
 
 interface IActiveFilterChip {
   key: string
@@ -76,6 +80,9 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
   courseOptions: IOption<number>[] = []
   centerOptions: IOption<number>[] = []
   academicUnitOptions: IOption<number>[] = []
+  typeOptions: IOption<string>[] = []
+  statusOptions: IOption<string>[] = []
+  yearOptions: IOption<number | null>[] = [{ label: 'Qualquer ano', value: null }]
 
   private unitLabels = new Map<number, string>()
 
@@ -103,6 +110,9 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
       .map(unit => this.toUnitOption(unit))
 
     this.updateAcademicUnitOptions()
+    this.typeOptions = this.valueOptions(this.facets?.types, this.filters?.types)
+    this.statusOptions = this.valueOptions(this.facets?.statuses, this.filters?.statuses)
+    this.yearOptions = this.buildYearOptions()
   }
 
   get activeCount(): number {
@@ -110,27 +120,35 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   get selectFilterCount(): number {
-    const { areaIds, centerIds, academicUnitIds, courseIds } = this.filters
+    const { areaIds, centerIds, academicUnitIds, courseIds, types, statuses, year } = this.filters
     return (
       (areaIds?.length ?? 0) +
       (centerIds?.length ?? 0) +
       (academicUnitIds?.length ?? 0) +
-      (courseIds?.length ?? 0)
+      (courseIds?.length ?? 0) +
+      (types?.length ?? 0) +
+      (statuses?.length ?? 0) +
+      (year != null ? 1 : 0)
     )
   }
 
   get activeFilters(): IActiveFilterChip[] {
     const chips: IActiveFilterChip[] = []
     this.addArrayFilterChips(chips, 'area', 'Área', this.filters.areaIds, this.areaOptions)
-    this.addArrayFilterChips(chips, 'center', 'Centro', this.filters.centerIds, this.centerOptions)
+    this.addArrayFilterChips(chips, 'center', 'Centro / Unidade', this.filters.centerIds, this.centerOptions)
     this.addArrayFilterChips(
       chips,
       'academicUnit',
-      'Unidade',
+      'Unidade executora',
       this.filters.academicUnitIds,
       this.academicUnitOptions
     )
     this.addArrayFilterChips(chips, 'course', 'Curso', this.filters.courseIds, this.courseOptions)
+    this.addArrayFilterChips(chips, 'type', 'Tipo', this.filters.types, this.typeOptions)
+    this.addArrayFilterChips(chips, 'status', 'Situação', this.filters.statuses, this.statusOptions)
+    if (this.filters.year != null) {
+      chips.push({ key: `year-${this.filters.year}`, label: `Vigência: ${this.filters.year}`, type: 'year', value: this.filters.year })
+    }
 
     return chips
   }
@@ -145,6 +163,24 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
   private isAvailable(facetList: IFacetCount[] | undefined, id: number, selectedIds: number[] | null | undefined): boolean {
     if (!facetList) return true
     return (selectedIds ?? []).includes(id) || facetList.some(facet => facet.id === id && facet.total > 0)
+  }
+
+  private valueOptions(facetList: IFacetValueCount[] | undefined, selected: string[] | undefined): IOption<string>[] {
+    const values = new Set([...(facetList ?? []).filter(facet => facet.total > 0).map(facet => facet.value), ...(selected ?? [])])
+    return [...values]
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+      .map(value => ({ label: value, value }))
+  }
+
+  private buildYearOptions(): IOption<number | null>[] {
+    const years = new Set<number>()
+    const { min, max } = this.facets?.years ?? { min: null, max: null }
+    if (min != null && max != null) {
+      for (let year = max; year >= min; year--) years.add(year)
+    }
+    if (this.filters?.year != null) years.add(this.filters.year)
+    const sorted = [...years].sort((a, b) => b - a).map(year => ({ label: String(year), value: year as number | null }))
+    return [{ label: 'Qualquer ano', value: null }, ...sorted]
   }
 
   private updateAcademicUnitOptions() {
@@ -168,6 +204,9 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
     this.filters.centerIds = []
     this.filters.academicUnitIds = []
     this.filters.courseIds = []
+    this.filters.types = []
+    this.filters.statuses = []
+    this.filters.year = null
     this.onChange()
   }
 
@@ -212,6 +251,11 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
     this.onChange()
   }
 
+  setYear(year: number | null) {
+    this.filters.year = year
+    this.onChange()
+  }
+
   onMultiSelectClear(key: IArrayFilterKey) {
     this.filters[key] = []
     if (key === 'centerIds') {
@@ -231,6 +275,7 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
 
   removeFilter(chip: IActiveFilterChip) {
     const value = Number(chip.value)
+    const text = String(chip.value)
 
     switch (chip.type) {
       case 'area':
@@ -246,6 +291,15 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
       case 'course':
         this.filters.courseIds = (this.filters.courseIds ?? []).filter(id => id !== value)
         break
+      case 'type':
+        this.filters.types = (this.filters.types ?? []).filter(item => item !== text)
+        break
+      case 'status':
+        this.filters.statuses = (this.filters.statuses ?? []).filter(item => item !== text)
+        break
+      case 'year':
+        this.filters.year = null
+        break
       default:
         return
     }
@@ -259,10 +313,10 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
 
   private addArrayFilterChips(
     chips: IActiveFilterChip[],
-    type: Extract<IFilterChipType, 'area' | 'center' | 'academicUnit' | 'course'>,
+    type: Extract<IFilterChipType, 'area' | 'center' | 'academicUnit' | 'course' | 'type' | 'status'>,
     prefix: string,
-    selectedValues: number[] | null | undefined,
-    options: IOption<number>[]
+    selectedValues: (number | string)[] | null | undefined,
+    options: IOption<number | string>[]
   ) {
     for (const value of selectedValues ?? []) {
       chips.push({
@@ -274,7 +328,7 @@ export class EditalFiltersComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  private resolveOptionLabel<T extends string | number>(options: IOption<T>[], value: T): string {
+  private resolveOptionLabel(options: IOption<number | string>[], value: number | string): string {
     const option = options.find(item => item.value === value)
     if (option?.label) {
       return option.label

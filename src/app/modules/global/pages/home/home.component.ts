@@ -7,6 +7,7 @@ import { UsersService } from '../../services/users/users.service'
 import { HeaderComponent } from '../../components/header/header.component'
 import { ProjectsService } from '../../../editais/services/projects/projects.service'
 import { IProject } from '../../../editais/interfaces/IProject'
+import { defaultCatalogueFilters } from '../../../editais/utils/catalogue-url.utils'
 import { ProjectRowComponent } from '../../../editais/components/project-row/project-row.component'
 
 @Component({
@@ -40,7 +41,7 @@ export class HomeComponent implements OnInit {
   loadProjects() {
     this.loading = true
     this.loadFailed = false
-    this.projectsService.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' }, 1, 3, false)
+    this.projectsService.listProjects(defaultCatalogueFilters(), 1, 3, false)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(response => {
         this.projects = response.projects

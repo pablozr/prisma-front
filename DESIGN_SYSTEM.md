@@ -100,8 +100,8 @@ Todos em `src/styles.scss`, exceto onde indicado.
 - **`.band`**: faixa azul com `h1` serifado branco e `.band__lede`, centralizada no `--container-max` via `--band-inline`. Abre início, catálogo e detalhe; o catálogo usa a variante baixa `editais-band`.
 - **`.band-search`**: busca dentro da faixa, com `.band-search__clear` e `.band-search__submit` (botão ciano com texto escuro `#06263D`, contraste AA).
 - **`.section-title`**: título de seção em caixa alta, 13 px, com filete inferior.
-- **Barra de filtros** (`.edital-filters`, `src/app/modules/editais/components/edital-filters`): Área, Centro, Unidade, Curso e ordenação. Filtros ativos ficam destacados; alterar filtro reinicia a paginação.
-- **Linha de projeto** (`.project-row`, `src/app/modules/editais/components/project-row`): linha compacta. Título serifado como link (até 2 linhas), meta tipo · anos · unidade · coordenação em uma linha e resumo em 1 linha. A coluna direita só aparece com “Inscrições abertas” (ponto verde e contagem) ou capa. Títulos passam por `displayTitle`. Sem botão “Ver projeto”.
+- **Barra de filtros** (`.edital-filters`, `src/app/modules/editais/components/edital-filters`): Área, Centro / Unidade, Unidade executora, Tipo, Situação, Curso, Ano de vigência e ordenação. Filtros ativos ficam destacados; alterar filtro reinicia a paginação.
+- **Linha de projeto** (`.project-row`, `src/app/modules/editais/components/project-row`): linha compacta. Título serifado como link (até 2 linhas), meta tipo · situação · anos · unidade · coordenação em uma linha e resumo em 1 linha. A coluna direita só aparece com “Inscrições abertas” (ponto verde e contagem) ou capa. Títulos passam por `displayTitle`. Sem botão “Ver projeto”.
 - **`.status-badge`**: selo de 12 px com ponto. Variantes `--success`, `--warn`, `--danger`, `--info` e `--neutral`. Verde e vermelho só quando o dado tem esse significado.
 - **`.text-action`**: ação em texto (link-botão de 32 px), usada em “Editar”, “Ver falhas” e similares.
 

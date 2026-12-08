@@ -28,7 +28,7 @@ export interface IProjectCover {
 
 export interface IProjectContact {
   full_name: string
-  institutional_email: string
+  institutional_email: string | null
   role: 'professor' | 'tecnico' | string
 }
 
@@ -74,6 +74,9 @@ export interface IProjectFilters {
   courseIds: number[]
   centerIds: number[]
   academicUnitIds: number[]
+  types: string[]
+  statuses: string[]
+  year: number | null
   sort: 'recent' | 'alphabetical'
 }
 
@@ -82,9 +85,17 @@ export interface IFacetCount {
   total: number
 }
 
+export interface IFacetValueCount {
+  value: string
+  total: number
+}
+
 export interface IProjectFacets {
   areas: IFacetCount[]
   centers: IFacetCount[]
   units: IFacetCount[]
   courses: IFacetCount[]
+  types: IFacetValueCount[]
+  statuses: IFacetValueCount[]
+  years: { min: number | null; max: number | null }
 }

@@ -23,11 +23,11 @@ describe('ProjectsService', () => {
   afterEach(() => http.verify())
 
   it('distinguishes an unavailable catalogue from an empty successful response', () => {
-    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' })
+    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], types: [], statuses: [], year: null, sort: 'recent' })
       .subscribe(response => expect(response.failed).toBeTrue())
     http.expectOne(request => request.url.endsWith('/projects')).flush({}, { status: 503, statusText: 'Unavailable' })
 
-    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' })
+    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], types: [], statuses: [], year: null, sort: 'recent' })
       .subscribe(response => {
         expect(response.failed).toBeUndefined()
         expect(response.projects).toEqual([])
@@ -45,7 +45,7 @@ describe('ProjectsService', () => {
   })
 
   it('uses the public catalog contract and only supported server filters', () => {
-    service.listProjects({ search: 'sustentabilidade', areaIds: [3], courseIds: [8], centerIds: [5], academicUnitIds: [6], sort: 'alphabetical' }).subscribe(response => {
+    service.listProjects({ search: 'sustentabilidade', areaIds: [3], courseIds: [8], centerIds: [5], academicUnitIds: [6], types: ['Ensino', 'Ensino', ' Pesquisa '], statuses: ['Em andamento'], year: 2024, sort: 'alphabetical' }).subscribe(response => {
       expect(response.projects[0].institutional.status).toBe('Ativo')
       expect(response.pagination.total).toBe(1)
     })
@@ -54,6 +54,9 @@ describe('ProjectsService', () => {
     expect(request.request.params.get('q')).toBe('sustentabilidade')
     expect(request.request.params.getAll('centro_ids')).toEqual(['5'])
     expect(request.request.params.getAll('unidade_ids')).toEqual(['6'])
+    expect(request.request.params.getAll('tipos')).toEqual(['Ensino', 'Pesquisa'])
+    expect(request.request.params.getAll('situacoes')).toEqual(['Em andamento'])
+    expect(request.request.params.get('ano')).toBe('2024')
     expect(request.request.params.get('ordenacao')).toBe('titulo_asc')
     expect(request.request.params.has('incluir_facetas')).toBeFalse()
     expect(request.request.params.has('deadline')).toBeFalse()
@@ -88,7 +91,7 @@ describe('ProjectsService', () => {
 
   it('requests facets on demand and maps them to the front-end shape', () => {
     let result: IProjectsListResponse | undefined
-    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], sort: 'recent' }, 1, 9, false, true)
+    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], types: [], statuses: [], year: null, sort: 'recent' }, 1, 9, false, true)
       .subscribe(response => (result = response))
 
     const request = http.expectOne(request => request.url.endsWith('/projects'))
@@ -104,7 +107,31 @@ describe('ProjectsService', () => {
 
     expect(result).toEqual(jasmine.objectContaining({
       catalogueTotal: 40,
-      facets: { areas: [{ id: 1, total: 2 }], centers: [{ id: 2, total: 3 }], units: [{ id: 3, total: 4 }], courses: [{ id: 4, total: 5 }] }
+      facets: {
+        areas: [{ id: 1, total: 2 }], centers: [{ id: 2, total: 3 }], units: [{ id: 3, total: 4 }], courses: [{ id: 4, total: 5 }],
+        types: [], statuses: [], years: { min: null, max: null }
+      }
+    }))
+  })
+
+  it('maps type, status and year facets when present', () => {
+    let result: IProjectsListResponse | undefined
+    service.listProjects({ search: '', areaIds: [], courseIds: [], centerIds: [], academicUnitIds: [], types: [], statuses: [], year: null, sort: 'recent' }, 1, 9, false, true)
+      .subscribe(response => (result = response))
+
+    http.expectOne(request => request.url.endsWith('/projects')).flush({
+      data: {
+        projetos: [],
+        paginacao: { page: 1, page_size: 9, total: 0, total_pages: 0 },
+        facetas: {
+          areas: [], centros: [], unidades: [], cursos: [],
+          tipos: [{ value: 'Ensino', total: 4 }], situacoes: [{ value: 'Em andamento', total: 2 }], anos: { min: 1992, max: 2032 }
+        }
+      }
+    })
+
+    expect(result?.facets).toEqual(jasmine.objectContaining({
+      types: [{ value: 'Ensino', total: 4 }], statuses: [{ value: 'Em andamento', total: 2 }], years: { min: 1992, max: 2032 }
     }))
   })
 })

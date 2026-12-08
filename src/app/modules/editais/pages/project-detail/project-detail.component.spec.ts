@@ -99,6 +99,17 @@ describe('ProjectDetailComponent', () => {
     expect(element.textContent).toContain('Este projeto ainda não tem descrição publicada')
   })
 
+  it('shows the coordinator name without a mailto link when the e-mail is missing', () => {
+    const element = setup(of({
+      ...project,
+      contacts: [{ full_name: 'Ana Souza', institutional_email: null, role: 'professor' }]
+    } as unknown as IProject))
+
+    expect(element.textContent).toContain('Ana Souza')
+    expect(element.querySelector('.detail-facts a[href^="mailto:"]')).toBeNull()
+    expect(Array.from(element.querySelectorAll('.detail-facts dt')).map(dt => dt.textContent?.trim())).toContain('Centro / Unidade')
+  })
+
   it('shows the error state and retries the request', () => {
     const element = setup(throwError(() => new HttpErrorResponse({ status: 500 })))
 

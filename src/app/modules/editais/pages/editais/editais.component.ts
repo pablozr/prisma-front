@@ -115,8 +115,8 @@ export class EditaisComponent implements OnInit, OnDestroy {
   }
 
   get hasAppliedSelectFilters(): boolean {
-    const { areaIds, centerIds, academicUnitIds, courseIds } = this.urlState.filters
-    return [areaIds, centerIds, academicUnitIds, courseIds].some(ids => ids.length > 0)
+    const { areaIds, centerIds, academicUnitIds, courseIds, types, statuses, year } = this.urlState.filters
+    return [areaIds, centerIds, academicUnitIds, courseIds, types, statuses].some(values => values.length > 0) || year != null
   }
 
   clearFromEmpty() {
@@ -194,6 +194,6 @@ export class EditaisComponent implements OnInit, OnDestroy {
   }
 
   private cloneFilters(filters: IProjectFilters): IProjectFilters {
-    return { ...filters, areaIds: [...filters.areaIds], courseIds: [...filters.courseIds], centerIds: [...filters.centerIds], academicUnitIds: [...filters.academicUnitIds] }
+    return { ...filters, areaIds: [...filters.areaIds], courseIds: [...filters.courseIds], centerIds: [...filters.centerIds], academicUnitIds: [...filters.academicUnitIds], types: [...filters.types], statuses: [...filters.statuses] }
   }
 }

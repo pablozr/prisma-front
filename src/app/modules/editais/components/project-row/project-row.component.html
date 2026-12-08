@@ -7,6 +7,9 @@
       @if (project.institutional.type) {
         <span class="project-row__type">{{ project.institutional.type }}</span>
       }
+      @if (project.institutional.status) {
+        <span class="project-row__status">{{ project.institutional.status }}</span>
+      }
       @if (years) {
         <span class="project-row__years">{{ years }}</span>
       }

@@ -41,24 +41,24 @@
           <p-multiSelect
             #centerSelect
             styleClass="edital-filters__select"
-            ariaLabel="Filtrar por centro"
+            ariaLabel="Filtrar por centro ou unidade"
             [options]="centerOptions"
             [(ngModel)]="filters.centerIds"
             (onChange)="onCenterChange()"
             (onClear)="onMultiSelectClear('centerIds')"
             optionLabel="label"
             optionValue="value"
-            placeholder="Centro"
+            placeholder="Centro / Unidade"
             [showClear]="true"
             appendTo="body"
             scrollHeight="240px"
             (onPanelShow)="keepPanelBelow(centerSelect)"
             [filter]="true"
-            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhum centro encontrado'"
-            emptyFilterMessage="Nenhum centro corresponde"
+            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhum centro ou unidade encontrado'"
+            emptyFilterMessage="Nenhum centro ou unidade corresponde"
           >
             <ng-template pTemplate="selecteditems" let-items>{{
-              selectionSummary(items?.length ?? 0, 'centro selecionado', 'centros selecionados')
+              selectionSummary(items?.length ?? 0, 'centro/unidade selecionado', 'centros/unidades selecionados')
             }}</ng-template>
           </p-multiSelect>
         </div>
@@ -77,19 +77,94 @@
             (onClear)="onMultiSelectClear('academicUnitIds')"
             optionLabel="label"
             optionValue="value"
-            placeholder="Unidade"
+            placeholder="Unidade executora"
             [showClear]="true"
             appendTo="body"
             scrollHeight="240px"
             (onPanelShow)="keepPanelBelow(unitSelect)"
             [filter]="true"
-            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhuma unidade encontrada'"
-            emptyFilterMessage="Nenhuma unidade corresponde"
+            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhuma unidade executora encontrada'"
+            emptyFilterMessage="Nenhuma unidade executora corresponde"
           >
             <ng-template pTemplate="selecteditems" let-items>{{
-              selectionSummary(items?.length ?? 0, 'unidade selecionada', 'unidades selecionadas')
+              selectionSummary(items?.length ?? 0, 'unidade executora selecionada', 'unidades executoras selecionadas')
             }}</ng-template>
           </p-multiSelect>
+        </div>
+
+        <div
+          class="edital-filters__field"
+          [class.edital-filters__filter--active]="filters.types.length > 0"
+        >
+          <p-multiSelect
+            #typeSelect
+            styleClass="edital-filters__select"
+            ariaLabel="Filtrar por tipo"
+            [options]="typeOptions"
+            [(ngModel)]="filters.types"
+            (onChange)="onChange()"
+            (onClear)="onMultiSelectClear('types')"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Tipo"
+            [showClear]="true"
+            appendTo="body"
+            scrollHeight="240px"
+            (onPanelShow)="keepPanelBelow(typeSelect)"
+            [filter]="true"
+            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhum tipo encontrado'"
+            emptyFilterMessage="Nenhum tipo corresponde"
+          >
+            <ng-template pTemplate="selecteditems" let-items>{{
+              selectionSummary(items?.length ?? 0, 'tipo selecionado', 'tipos selecionados')
+            }}</ng-template>
+          </p-multiSelect>
+        </div>
+
+        <div
+          class="edital-filters__field"
+          [class.edital-filters__filter--active]="filters.statuses.length > 0"
+        >
+          <p-multiSelect
+            #statusSelect
+            styleClass="edital-filters__select"
+            ariaLabel="Filtrar por situação"
+            [options]="statusOptions"
+            [(ngModel)]="filters.statuses"
+            (onChange)="onChange()"
+            (onClear)="onMultiSelectClear('statuses')"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Situação"
+            [showClear]="true"
+            appendTo="body"
+            scrollHeight="240px"
+            (onPanelShow)="keepPanelBelow(statusSelect)"
+            [filter]="true"
+            [emptyMessage]="optionsUnavailable ? 'Opções indisponíveis no momento' : 'Nenhuma situação encontrada'"
+            emptyFilterMessage="Nenhuma situação corresponde"
+          >
+            <ng-template pTemplate="selecteditems" let-items>{{
+              selectionSummary(items?.length ?? 0, 'situação selecionada', 'situações selecionadas')
+            }}</ng-template>
+          </p-multiSelect>
+        </div>
+
+        <div
+          class="edital-filters__field"
+          [class.edital-filters__filter--active]="filters.year != null"
+        >
+          <label class="sr-only" for="catalogue-year">Ano de vigência</label>
+          <select
+            id="catalogue-year"
+            class="edital-filters__sort edital-filters__year"
+            [ngModel]="filters.year"
+            (ngModelChange)="setYear($event)"
+          >
+            @for (opt of yearOptions; track opt.value) {
+              <option [ngValue]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
         </div>
 
         @if (courseOptions.length) {

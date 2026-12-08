@@ -41,6 +41,12 @@ describe('ProjectRowComponent', () => {
     expect(link?.getAttribute('href')).toBe('/catalogo/7')
   })
 
+  it('shows the project status in the meta line after the type', () => {
+    const meta = render(buildProject()).querySelector('.project-row__meta')
+    expect(meta?.querySelector('.project-row__status')?.textContent).toBe('Em andamento')
+    expect(meta?.textContent).toContain('Em andamento')
+  })
+
   it('shows open enrolment instead of the cover when there are opportunities', () => {
     const project = buildProject({
       opportunities: [{ id: 1, description: 'Bolsa', courses: [] }],

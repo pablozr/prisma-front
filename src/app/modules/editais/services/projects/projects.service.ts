@@ -1,7 +1,8 @@
+import { normalizeTexts } from '../../utils/catalogue-url.utils'
 import { Injectable, inject } from '@angular/core'
 import { HttpClient, HttpParams } from '@angular/common/http'
 import { EMPTY, Observable, catchError, expand, map, of, reduce, shareReplay, throwError } from 'rxjs'
-import { ICourse, IFacetCount, IOrganizationalUnit, IProject, IProjectArea, IProjectFacets, IProjectFilters } from '../../interfaces/IProject'
+import { ICourse, IFacetCount, IFacetValueCount, IOrganizationalUnit, IProject, IProjectArea, IProjectFacets, IProjectFilters } from '../../interfaces/IProject'
 import { API_BASE_URL } from '../../../global/constants/apiConfig'
 import { AppToastService } from '../../../global/services/toast/app-toast.service'
 import { extractHttpErrorDetail } from '../../../global/utils/http.utils'
@@ -24,6 +25,9 @@ interface IProjectsListPayload {
     centros: IFacetCount[]
     unidades: IFacetCount[]
     cursos: IFacetCount[]
+    tipos?: IFacetValueCount[]
+    situacoes?: IFacetValueCount[]
+    anos?: { min: number | null; max: number | null }
   }
   total_catalogo?: number
 }
@@ -102,7 +106,10 @@ export class ProjectsService {
             areas: data.facetas.areas,
             centers: data.facetas.centros,
             units: data.facetas.unidades,
-            courses: data.facetas.cursos
+            courses: data.facetas.cursos,
+            types: data.facetas.tipos ?? [],
+            statuses: data.facetas.situacoes ?? [],
+            years: data.facetas.anos ?? { min: null, max: null }
           },
           catalogueTotal: data.total_catalogo
         })),
@@ -175,6 +182,9 @@ export class ProjectsService {
     params = this.appendArrayQueryParam(params, 'centro_ids', filters.centerIds)
     params = this.appendArrayQueryParam(params, 'unidade_ids', filters.academicUnitIds)
     params = this.appendArrayQueryParam(params, 'curso_ids', filters.courseIds)
+    params = this.appendTextQueryParam(params, 'tipos', filters.types)
+    params = this.appendTextQueryParam(params, 'situacoes', filters.statuses)
+    if (filters.year != null) params = params.set('ano', String(filters.year))
     if (filters.sort === 'alphabetical') params = params.set('ordenacao', 'titulo_asc')
     if (includeFacets) params = params.set('incluir_facetas', 'true')
     return params
@@ -184,6 +194,10 @@ export class ProjectsService {
     return [...new Set(values.filter(value => Number.isInteger(value) && value > 0))]
       .sort((a, b) => a - b)
       .reduce((next, value) => next.append(key, String(value)), params)
+  }
+
+  private appendTextQueryParam(params: HttpParams, key: string, values: string[] | undefined): HttpParams {
+    return normalizeTexts(values ?? []).reduce((next, value) => next.append(key, value), params)
   }
 
   private extractDetail(error: unknown, fallback: string): string {

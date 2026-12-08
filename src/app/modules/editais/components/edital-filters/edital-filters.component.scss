@@ -51,6 +51,9 @@
   font: inherit;
   font-size: 14px;
 }
+.edital-filters__year {
+  margin-left: 4px;
+}
 :host ::ng-deep .p-multiselect {
   width: auto;
   min-height: 0;
