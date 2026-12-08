@@ -45,15 +45,26 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   grid-template-areas:
-    'callout facts'
     'main facts'
     'record record';
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto;
   align-items: start;
   column-gap: 72px;
   max-width: var(--container-max);
   margin: 32px auto 0;
   padding: 0 var(--gutter) 56px;
+}
+
+.detail-grid--with-callout {
+  grid-template-areas:
+    'callout facts'
+    'main facts'
+    'record record';
+  grid-template-rows: auto auto auto;
+
+  .detail-facts {
+    grid-row: 1 / span 2;
+  }
 }
 
 .detail-callout {
@@ -86,7 +97,6 @@
 
 .detail-facts {
   grid-area: facts;
-  grid-row: 1 / span 2;
   margin: 0;
   border-top: 3px solid var(--primary-color);
 
@@ -160,14 +170,24 @@
   .detail-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'callout'
       'facts'
       'main'
       'record';
   }
 
+  .detail-grid--with-callout {
+    grid-template-areas:
+      'callout'
+      'facts'
+      'main'
+      'record';
+
+    .detail-facts {
+      grid-row: auto;
+    }
+  }
+
   .detail-facts {
-    grid-row: auto;
     margin-bottom: 32px;
   }
 }

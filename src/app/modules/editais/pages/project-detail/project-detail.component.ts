@@ -11,7 +11,7 @@ import { ICourse, IProject } from '../../interfaces/IProject'
 import { ProjectsService } from '../../services/projects/projects.service'
 import { parsePositiveInt } from '../../utils/catalogue-url.utils'
 import { parseProjectDate } from '../../utils/project-date.utils'
-import { displayTitle, excerpt, organizationLabel, periodLabel, statusTone } from '../../utils/project-labels.utils'
+import { displayTitle, distinctText, excerpt, organizationLabel, periodLabel, statusTone } from '../../utils/project-labels.utils'
 
 type DetailState =
   | { status: 'loading' }
@@ -73,11 +73,11 @@ export class ProjectDetailComponent {
   }
 
   description(project: IProject): string {
-    return project.editorial.description || project.institutional.summary || ''
+    return distinctText([project.editorial.description, project.institutional.summary], project.title)
   }
 
   lede(project: IProject): string {
-    return excerpt(project.editorial.short_description || project.institutional.summary || '')
+    return excerpt(distinctText([project.editorial.short_description, project.institutional.summary], project.title, this.description(project)))
   }
 
   hasUnit(project: IProject): boolean {
@@ -114,6 +114,10 @@ export class ProjectDetailComponent {
 
   participateEmail(project: IProject): string | null {
     return project.contacts?.find(contact => contact.institutional_email)?.institutional_email ?? null
+  }
+
+  hasContactEmail(project: IProject): boolean {
+    return this.participateEmail(project) !== null
   }
 
   private setNotFoundTitle() {

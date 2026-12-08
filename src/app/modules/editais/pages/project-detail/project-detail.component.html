@@ -15,7 +15,7 @@
               }
             </section>
 
-            <div class="detail-grid">
+            <div class="detail-grid" [class.detail-grid--with-callout]="current.project.opportunities.length > 0">
               @if (current.project.opportunities.length > 0) {
                 <aside class="detail-callout" aria-labelledby="callout-title">
                   <h3 id="callout-title">Inscrições abertas</h3>
@@ -48,6 +48,9 @@
                   } @empty {
                     <dd class="detail-missing">Não informada</dd>
                   }
+                  @if (current.project.contacts.length > 0 && !hasContactEmail(current.project)) {
+                    <dd class="detail-missing">Contato não informado</dd>
+                  }
                 </div>
                 <div>
                   <dt>Centro / Unidade</dt>
@@ -75,16 +78,30 @@
                     }
                   </dd>
                 </div>
-                @if (current.project.editorial.areas.length > 0) {
-                  <div>
-                    <dt>Áreas</dt>
+                <div>
+                  <dt>Áreas</dt>
+                  @if (current.project.editorial.areas.length > 0) {
                     <dd>
                       @for (area of current.project.editorial.areas; track area.id; let last = $last) {
                         <a [routerLink]="['/catalogo']" [queryParams]="{ area: area.id }">{{ area.name }}</a>@if (!last) {, }
                       }
                     </dd>
-                  </div>
-                }
+                  } @else {
+                    <dd class="detail-missing">Não informadas</dd>
+                  }
+                </div>
+                <div>
+                  <dt>Cursos relacionados</dt>
+                  @if (current.project.editorial.courses.length > 0) {
+                    <dd>
+                      @for (course of current.project.editorial.courses; track course.id; let last = $last) {
+                        <a [routerLink]="['/catalogo']" [queryParams]="{ curso: course.id }">{{ course.name }}</a>@if (!last) {, }
+                      }
+                    </dd>
+                  } @else {
+                    <dd class="detail-missing">Não informados</dd>
+                  }
+                </div>
               </dl>
 
               <div class="detail-main">
@@ -93,13 +110,13 @@
                   @if (description(current.project)) {
                     <p class="detail-body">{{ description(current.project) }}</p>
                   } @else {
-                    <p class="detail-missing">Este projeto ainda não tem descrição publicada.</p>
+                    <p class="detail-missing">Este projeto ainda não tem descrição publicada pela coordenação.</p>
                   }
                 </section>
 
-                @if (current.project.opportunities.length > 0) {
-                  <section id="oportunidades">
-                    <h2 class="section-title">Oportunidades</h2>
+                <section id="oportunidades">
+                  <h2 class="section-title">Oportunidades</h2>
+                  @if (current.project.opportunities.length > 0) {
                     <ul class="detail-opportunities">
                       @for (opportunity of current.project.opportunities; track opportunity.id) {
                         <li>
@@ -110,8 +127,10 @@
                         </li>
                       }
                     </ul>
-                  </section>
-                }
+                  } @else {
+                    <p class="detail-missing">Nenhuma oportunidade com inscrições abertas no momento.</p>
+                  }
+                </section>
               </div>
 
               <p class="detail-record">

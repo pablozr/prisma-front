@@ -74,3 +74,24 @@ export function excerpt(text: string | null | undefined, max = 240): string {
   const base = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s.,;:!?\-–—]+$/, '')
   return `${base}…`
 }
+
+export function normalizeText(text: string | null | undefined): string {
+  return (text ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[\s:;,.\-–—•·|/*_>"'“”]+/, '')
+    .replace(/[\s.,;:!?…\-–—"'“”]+$/, '')
+}
+
+export function sameText(a: string | null | undefined, b: string | null | undefined): boolean {
+  const left = normalizeText(a)
+  return left !== '' && left === normalizeText(b)
+}
+
+export function distinctText(candidates: (string | null | undefined)[], ...exclude: (string | null | undefined)[]): string {
+  const found = candidates.find(candidate => candidate?.trim() && !exclude.some(other => sameText(candidate, other)))
+  return found?.trim() ?? ''
+}

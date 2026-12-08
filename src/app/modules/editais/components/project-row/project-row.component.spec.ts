@@ -47,6 +47,23 @@ describe('ProjectRowComponent', () => {
     expect(meta?.textContent).toContain('Em andamento')
   })
 
+  it('hides the description when it only repeats the title', () => {
+    const project = buildProject({
+      title: 'MONITORIA DE CÁLCULO I',
+      institutional: { ...buildProject().institutional, summary: 'Monitoria de cálculo I.' },
+      editorial: { short_description: '', description: '', areas: [], courses: [], cover: null }
+    } as unknown as Partial<IProject>)
+    expect(render(project).querySelector('.project-row__desc')).toBeNull()
+  })
+
+  it('falls back to the summary when the short description repeats the title', () => {
+    const project = buildProject({
+      title: 'Projeto de teste',
+      editorial: { short_description: 'projeto de teste.', description: '', areas: [], courses: [], cover: null }
+    } as unknown as Partial<IProject>)
+    expect(render(project).querySelector('.project-row__desc')?.textContent).toContain('Resumo institucional')
+  })
+
   it('shows open enrolment instead of the cover when there are opportunities', () => {
     const project = buildProject({
       opportunities: [{ id: 1, description: 'Bolsa', courses: [] }],

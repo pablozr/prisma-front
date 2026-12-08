@@ -93,9 +93,10 @@ describe('ProjectDetailComponent', () => {
       editorial: { ...project.editorial, short_description: null, description: null, areas: [] }
     } as unknown as IProject))
 
-    expect(element.querySelectorAll('.detail-facts .detail-missing').length).toBe(4)
+    expect(element.querySelectorAll('.detail-facts .detail-missing').length).toBe(6)
     const labels = Array.from(element.querySelectorAll('.detail-facts dt')).map(dt => dt.textContent?.trim())
-    expect(labels).not.toContain('Áreas')
+    expect(labels).toContain('Áreas')
+    expect(labels).toContain('Cursos relacionados')
     expect(element.textContent).toContain('Este projeto ainda não tem descrição publicada')
   })
 
@@ -107,7 +108,52 @@ describe('ProjectDetailComponent', () => {
 
     expect(element.textContent).toContain('Ana Souza')
     expect(element.querySelector('.detail-facts a[href^="mailto:"]')).toBeNull()
+    expect(element.querySelector('.detail-facts .detail-missing')?.textContent).toContain('Contato não informado')
     expect(Array.from(element.querySelectorAll('.detail-facts dt')).map(dt => dt.textContent?.trim())).toContain('Centro / Unidade')
+  })
+
+  it('omits lede, body and callout for a typical monitoria without description or opportunities', () => {
+    const element = setup(of({
+      ...project,
+      title: 'MONITORIA DE CÁLCULO I',
+      institutional: { ...project.institutional, summary: 'Monitoria de Cálculo I.' },
+      editorial: { ...project.editorial, short_description: null, description: null },
+      opportunities: []
+    } as unknown as IProject))
+
+    expect(element.querySelector('.detail-lede')).toBeNull()
+    expect(element.querySelector('.detail-body')).toBeNull()
+    expect(element.textContent).toContain('ainda não tem descrição publicada')
+    expect(element.querySelector('#oportunidades')?.textContent).toContain('Nenhuma oportunidade com inscrições abertas')
+    expect(element.querySelector('.detail-grid')?.classList.contains('detail-grid--with-callout')).toBeFalse()
+    expect(element.querySelector('.detail-callout')).toBeNull()
+  })
+
+  it('shows a summary that differs from the title in the body, without a lede', () => {
+    const element = setup(of({
+      ...project,
+      editorial: { ...project.editorial, short_description: null, description: null }
+    } as unknown as IProject))
+
+    expect(element.querySelector('.detail-body')?.textContent).toContain('Resumo institucional')
+    expect(element.querySelector('.detail-lede')).toBeNull()
+  })
+
+  it('links related courses to the catalogue filter', () => {
+    const element = setup(of({
+      ...project,
+      editorial: { ...project.editorial, courses: [{ id: 1, name: 'Enfermagem', code: null, offering_unit: null }] }
+    } as unknown as IProject))
+    const link = element.querySelector('.detail-facts a[href="/catalogo?curso=1"]')
+
+    expect(link?.textContent).toContain('Enfermagem')
+  })
+
+  it('keeps the callout layout and omits the missing-contact note when the e-mail exists', () => {
+    const element = setup(of(project))
+
+    expect(element.textContent).not.toContain('Contato não informado')
+    expect(element.querySelector('.detail-grid')?.classList.contains('detail-grid--with-callout')).toBeTrue()
   })
 
   it('shows the error state and retries the request', () => {

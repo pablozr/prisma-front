@@ -1,4 +1,4 @@
-import { displayTitle, excerpt } from './project-labels.utils'
+import { displayTitle, distinctText, excerpt, sameText } from './project-labels.utils'
 
 describe('displayTitle', () => {
   it('strips leading and trailing junk', () => {
@@ -45,5 +45,31 @@ describe('excerpt', () => {
 
   it('returns empty for null', () => {
     expect(excerpt(null)).toBe('')
+  })
+})
+
+describe('sameText', () => {
+  it('ignores case, accents, trailing punctuation, extra spaces and leading junk', () => {
+    expect(sameText('MONITORIA DE CÁLCULO I.', 'Monitoria de calculo i')).toBeTrue()
+    expect(sameText('Projeto   de  teste', 'Projeto de teste')).toBeTrue()
+    expect(sameText(': Projeto de teste', 'Projeto de teste')).toBeTrue()
+  })
+
+  it('is false for different or empty text', () => {
+    expect(sameText('Projeto A', 'Projeto B')).toBeFalse()
+    expect(sameText('', '')).toBeFalse()
+    expect(sameText(null, 'x')).toBeFalse()
+  })
+})
+
+describe('distinctText', () => {
+  it('returns the first non-empty candidate that differs from the excluded texts', () => {
+    expect(distinctText(['Título', 'Resumo'], 'titulo')).toBe('Resumo')
+    expect(distinctText(['Resumo'], 'Outro')).toBe('Resumo')
+  })
+
+  it('returns empty when nothing qualifies', () => {
+    expect(distinctText([null, ''], 'x')).toBe('')
+    expect(distinctText(['Título.'], 'titulo')).toBe('')
   })
 })

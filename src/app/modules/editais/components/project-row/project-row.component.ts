@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { IProject } from '../../interfaces/IProject'
-import { coordinatorName, displayTitle, organizationLabel, yearsLabel } from '../../utils/project-labels.utils'
+import { coordinatorName, displayTitle, distinctText, organizationLabel, yearsLabel } from '../../utils/project-labels.utils'
 
 @Component({
   selector: 'app-project-row',
@@ -28,7 +28,7 @@ export class ProjectRowComponent {
   }
 
   get description(): string {
-    return this.project.editorial.short_description || this.project.institutional.summary || ''
+    return distinctText([this.project.editorial.short_description, this.project.institutional.summary], this.project.title)
   }
 
   get unit(): string {
